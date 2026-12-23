@@ -1,6 +1,6 @@
 import Googology.Graph.Attr
 import Googology.Notation.PolygonBounds
-import Googology.Catalog.Arrow
+import Googology.Catalog.Graham
 
 /-!
 # The mega, the megiston and Moser's number
@@ -87,5 +87,13 @@ theorem megiston_lt_moser : megiston < moser := by
       _ = polygon 3 2 := (polygon_succ_two 2).symm
       _ ≤ polygon (polygon 2 2 - 3) 2 := polygon_level_mono (by omega) (by norm_num)
   exact Nat.cast_lt.mpr h
+
+/-- Moser's number is smaller than Graham's number. One more side on a polygon costs at most one more
+arrow between two threes, so Moser's number is below `3 ↑ᴹ 3`, where `M` is the mega. The mega is
+below `g₁ = 3↑↑↑↑3`, so Moser's number is already below `g₂`. -/
+@[googol_edge]
+theorem moser_lt_graham : moser < graham :=
+  Nat.cast_lt.mpr
+    (polygon_mega_two_lt_grahamSeq_two.trans (grahamSeq_strictMono (by decide : 2 < 64)))
 
 end Googology
