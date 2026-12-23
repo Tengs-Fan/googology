@@ -74,19 +74,10 @@ theorem busyBeaverSteps_five : busyBeaverSteps 5 = 47176870 := by sorry
 @[googol_edge "Blanchard et al., Table 1 and Appendix B, six-state two-symbol machine. https://arxiv.org/abs/2509.12337"]
 theorem pentation_five_lt_beaver_six : binaryPentation 5 < busyBeaverSteps 6 := by sorry
 
-@[googol_edge "Mark Giroux, A Lower Bound for Kruskal’s Weak Tree Function, Proposition 7. https://arxiv.org/abs/2601.19658"]
-theorem weakTree_two : weakTree 2 = 5 := by sorry
-
-@[googol_edge "Mark Giroux, A Lower Bound for Kruskal’s Weak Tree Function, Theorem 8. https://arxiv.org/abs/2601.19658"]
-theorem weakTree_three_lower : 844424930131960 ≤ weakTree 3 := by sorry
-
 @[googol_edge "Adam P. Goucher, Fast-growing functions revisited (2020), Theorem 1. https://cp4space.hatsya.com/2020/07/24/fast-growing-functions-revisited/"]
 theorem goucherTreeBound_lt_tree_three : goucherTreeBound < tree 3 := by sorry
 
 @[googol_edge "Goucher, Fast-growing functions revisited, Theorem 4. https://cp4space.hatsya.com/2020/07/24/fast-growing-functions-revisited/"]
 theorem goucherGraphBound_lt_sscg_three : goucherGraphBound < sscg 3 := by sorry
-
-@[googol_edge "Goucher, Fast-growing functions revisited, proof of Theorem 4, explicit H-sequence for SSCG(2). https://cp4space.hatsya.com/2020/07/24/fast-growing-functions-revisited/"]
-theorem subcubicSequenceBound_le_sscg_two : subcubicSequenceBound ≤ sscg 2 := by sorry
 
 end Googology
