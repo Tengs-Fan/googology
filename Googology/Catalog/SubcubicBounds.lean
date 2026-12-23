@@ -47,4 +47,15 @@ theorem tree_three_lt_sscg_three : tree 3 < sscg 3 :=
 theorem tree_three_lt_sscg_thirteen : tree 3 < sscg 13 :=
   tree_three_lt_sscg_three.trans_le (sscg_monotone (by decide))
 
+/-- For n at least 14 start with a domino and as many pairs of adjacent vertices as the budget
+allows. Removing the pairs one by one doubles the unused part of the budget each time, and then it
+pays for the codes of trees with n labels. The sequence is longer than TREE(n), which is finite. -/
+@[googol_edge]
+theorem tree_eventually_lt_sscg : Fn.EventuallyLT tree sscg := by
+  obtain ⟨g, hg, -, longest⟩ := SubcubicRun.exists_longest
+  refine ⟨14, fun n hn => ?_⟩
+  rw [hg]
+  exact (Nat.cast_lt.mpr (Nat.lt_succ_self _)).trans_le
+    (SubcubicRun.le_sscg_of_large hn (longest n))
+
 end Googology
