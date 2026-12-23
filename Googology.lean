@@ -23,6 +23,7 @@ import Googology.Catalog.ArrayBounds
 import Googology.Catalog.DecimalScale
 import Googology.Catalog.ArrowScale
 import Googology.Catalog.FunctionScale
+import Googology.Catalog.ArrayOrder
 import Googology.Claims.Friedman
 import Googology.Claims.Fish
 import Googology.Catalog.BusyBeaver
