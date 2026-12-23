@@ -4,6 +4,7 @@ import Googology.Catalog.FriedmanBounds
 import Googology.Catalog.Goodstein
 import Googology.Catalog.WordUpperBounds
 import Googology.Notation.AckermannLevels
+import Googology.Notation.ArrowBases
 import Googology.Notation.CounterRuns
 import Googology.Notation.DiagonalIterates
 import Googology.Notation.LinearArrayLevels
@@ -73,5 +74,11 @@ A(4, 4) = 2↑↑7 − 3. It keeps the comparison to numbers that are in the reg
   intro n hn
   rw [Nat.one_mul]
   exact Nat.cast_le.mpr (AckermannLevels.block_le_ack hn)
+
+/-! ## The first Ackermann numbers -/
+
+/-- 2↑↑2 = 4. -/
+@[googol_edge] theorem ackermannNumber_two : ackermannNumber 2 = 4 :=
+  congrArg Nat.cast (ArrowBases.arrow_two_two 2)
 
 end Googology
