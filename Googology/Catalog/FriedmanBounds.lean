@@ -92,4 +92,12 @@ theorem graham_lt_friedmanN_four : graham < friedmanN 4 := by
       (WordStages.jump_mono WordStages.le_jump_three)))
   exact (Nat.cast_lt.mpr ((WordStages.grahamSeq_le_jump 64).trans_lt hm)).trans_le (le_supOf h)
 
+/-- In a four-letter word a countdown can start as late as A(187196), and each of its stages
+applies the diagonal function A at least once. -/
+@[googol_edge]
+theorem iteratedBound_lt_friedmanN_four : friedmanFourBound < friedmanN 4 := by
+  obtain ⟨m, hm, h⟩ := WordStages.exists_long_word _ WordStages.diagonal_le_two_jumps
+  refine lt_of_lt_of_le (Nat.cast_lt.mpr (lt_of_le_of_lt ?_ hm)) (le_supOf h)
+  exact WordStages.diagonal_iterate_le _
+
 end Googology
