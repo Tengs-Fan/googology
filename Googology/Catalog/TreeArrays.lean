@@ -115,4 +115,10 @@ theorem goobolplex_lt_goucherTreeBound : goobolplex < goucherTreeBound := by
   rw [goobolplex_eq]
   exact (lt_weakTree_seven Code.exists_long_run).trans_le weakTree_seven_le_goucherTreeBound
 
+/-- The green trees that `fishThree_lt_tree_three` uses after its first seven trees fit budget seven
+of the weak tree function, and Goucher's bound applies that function to numbers from seven on. -/
+@[googol_edge]
+theorem fishThree_lt_goucherTreeBound : fishThree < goucherTreeBound :=
+  (lt_weakTree_seven Code.exists_run_fish).trans_le weakTree_seven_le_goucherTreeBound
+
 end Googology
