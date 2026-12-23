@@ -12,6 +12,7 @@ import Googology.Catalog.SmallValues
 import Googology.Catalog.WordUpperBounds
 import Googology.Catalog.FunctionValues
 import Googology.Catalog.MoreValues
+import Googology.Catalog.ScalePlaces
 import Googology.Claims.Moser
 import Googology.Catalog.Trees
 import Googology.Catalog.Subcubic
