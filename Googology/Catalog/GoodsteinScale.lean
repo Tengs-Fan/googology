@@ -28,4 +28,9 @@ makes three such steps from 7625597484987. -/
 @[googol_edge] theorem pent3_five_lt_goodstein_five : pent3 5 < goodstein 5 :=
   (Nat.cast_lt.mpr GoodsteinLength.pentation_five_lt).trans_eq GoodsteinLength.length_five.symm
 
+/-- One step n ↦ f₃(n) is below 3↑↑2n, so the three steps from f₃(4) stay below four steps of
+tetration from 7625597484987. -/
+@[googol_edge] theorem goodstein_five_lt_pent3_six : goodstein 5 < pent3 6 :=
+  GoodsteinLength.length_five.trans_lt (Nat.cast_lt.mpr GoodsteinLength.lt_pentation_six)
+
 end Googology

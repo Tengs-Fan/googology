@@ -6,8 +6,9 @@ import Googology.Notation.GoodsteinDigits
 
 Write `f₂ s = 2 ^ s * s` and let `f₃ s` apply `f₂` to `s` exactly `s` times. These are the finite
 levels `Wainer.rise Nat.succ 2` and `Wainer.rise Nat.succ 3`. In the bookkeeping of
-`GoodsteinDigits`, where `s` is the next base, removing one square of the base turns `s` into `f₂ s`.
-Removing one cube leaves `s - 1` squares after a first step to `f₂ s`, so it turns `s` into `f₃ s`.
+`GoodsteinDigits`, where `s` is the next base, removing one square of the base turns `s` into
+`f₂ s`. Removing one cube leaves `s - 1` squares after a first step to `f₂ s`, so it turns `s`
+into `f₃ s`.
 
 The sequence of 4 reaches one square at the next base `3 * 2 ^ 27`. The sequence of 5 reaches three
 cubes at the next base `f₂ (f₂ (f₂ 64)) = f₃ 4`. The sequence ends when the last digit is gone, and
@@ -140,7 +141,7 @@ private theorem five_cubes : Reaches 5 (Wainer.rise Nat.succ 3 4) 3 0 0 0 := by
   rw [rise_four]
   exact three ((rise_two 4).symm ▸ h) (rise_two 4).ge
 
-/-- A few thousand billion fit below `f₃ 4`, since already `f₂ (f₂ 4) = 2 ^ 70`. -/
+/-- Already `f₂ (f₂ 4) = 2 ^ 70` is above `3 ↑↑ 3 = 7625597484987`. -/
 theorem arrow3_two_three_add_two_le : arrow3 2 3 + 2 ≤ Wainer.rise Nat.succ 3 4 := by
   have grow (s : ℕ) : s ≤ Wainer.rise Nat.succ 2 (Wainer.rise Nat.succ 2 s) :=
     (le_level 2 s).trans (le_level 2 _)
@@ -169,14 +170,18 @@ theorem length_five :
 
 /-! ## The length for 5 on the arrow scale
 
-The map `f₃` is above tetration at a slightly smaller argument, so each of the last three applications
-of `f₃` is more than one step of pentation. They start from `f₃ 4`, and `3 ↑↑↑ 5` makes its last
-three steps from `3 ↑↑ 3`. -/
+The map `f₃` lies between tetration at a slightly smaller and at twice the argument, so each of the
+last three applications of `f₃` is one step of pentation. They start from `f₃ 4`, and `3 ↑↑↑ 5`
+makes its last three steps from `3 ↑↑ 3`. A fourth step of pentation passes `f₃ 4` at once. -/
 
 private theorem two_mul_tower_lt {w s : ℕ} (h : w + 2 ≤ s) :
     2 * arrow3 2 w < Wainer.rise Nat.succ 3 s :=
   (two_mul_arrow3_succ_le 0 w).trans
     (((binaryArrow_strict 2).monotone h).trans (arrow_two_le_rise 2 (by omega)))
+
+private theorem two_mul_rise_three_le {s w : ℕ} (h : 2 * s ≤ w) :
+    2 * Wainer.rise Nat.succ 3 s ≤ arrow3 2 w :=
+  (two_mul_rise_le 2 s).trans (arrow3_mono 2 (by omega))
 
 /-- The length `f₄ 4 - 3` for 5 is above `3 ↑↑↑ 5`. -/
 theorem pentation_five_lt : arrow3 3 5 < Wainer.rise Nat.succ 4 4 - 3 := by
@@ -194,5 +199,22 @@ theorem pentation_five_lt : arrow3 3 5 < Wainer.rise Nat.succ 4 4 - 3 := by
   rw [arrow3_succ_succ 2 4, arrow3_succ_succ 2 3, arrow3_succ_succ 2 2, arrow3_succ_succ 2 1,
     arrow3_one_arg]
   exact three (by rw [arrow3_two_three]; decide) arrow3_two_three_add_two_le (rise_four Nat.succ 3)
+
+/-- The length `f₄ 4 - 3` for 5 is below `3 ↑↑↑ 6`. -/
+theorem lt_pentation_six : Wainer.rise Nat.succ 4 4 - 3 < arrow3 3 6 := by
+  have three {w s m : ℕ} (hs : 1 ≤ s) (h : 2 * s ≤ w)
+      (hm : m = Wainer.rise Nat.succ 3 (Wainer.rise Nat.succ 3 (Wainer.rise Nat.succ 3 s))) :
+      m - 3 < arrow3 2 (arrow3 2 (arrow3 2 w)) := by
+    have h3 := two_mul_rise_three_le (two_mul_rise_three_le (two_mul_rise_three_le h))
+    have g1 := le_level 3 s
+    have g2 := le_level 3 (Wainer.rise Nat.succ 3 s)
+    have g3 := le_level 3 (Wainer.rise Nat.succ 3 (Wainer.rise Nat.succ 3 s))
+    omega
+  rw [arrow3_succ_succ 2 5, arrow3_succ_succ 2 4, arrow3_succ_succ 2 3, arrow3_succ_succ 2 2,
+    arrow3_succ_succ 2 1, arrow3_one_arg]
+  refine three ((by decide : 1 ≤ 4).trans (le_level 3 4)) (two_mul_rise_three_le ?_)
+    (rise_four Nat.succ 3)
+  rw [arrow3_two_three]
+  decide
 
 end Googology.GoodsteinLength
