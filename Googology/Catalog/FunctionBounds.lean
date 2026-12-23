@@ -19,4 +19,9 @@ level ω·2, so 16 should be the least threshold. That half is not proved here. 
   GoodsteinLevels.le_firstWitness fun _ zero =>
     Nat.cast_le.mpr (GoodsteinLevels.block_le_of_term_eq_zero hn zero)
 
+/-- A larger start stays at least as large at every step. -/
+@[googol_edge] theorem goodstein_monotone : Monotone goodstein := fun _ _ h =>
+  GoodsteinLevels.le_firstWitness fun t zero =>
+    firstWitness_le (Nat.le_zero.mp ((GoodsteinLevels.term_mono h t).trans_eq zero))
+
 end Googology

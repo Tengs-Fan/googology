@@ -214,6 +214,11 @@ theorem lasts_square {b e : ℕ} (hb : 2 ≤ b) (he : b ^ 2 ≤ e) :
 
 /-! ### The sequences from the start -/
 
+theorem term_mono {n m : ℕ} (h : n ≤ m) : ∀ t, term n t ≤ term m t
+  | 0 => h
+  | t + 1 => Nat.sub_le_sub_right
+      ((rebase_strict (by omega) (Nat.le_add_right _ 1)).monotone (term_mono h t)) 1
+
 theorem Lasts.le_zero {n : ℕ} {b v B : ℕ} (h : Lasts b v B) :
     ∀ {t s : ℕ}, b = t + 2 → v = term n t → t ≤ s → term n s = 0 → B ≤ s + 2 := by
   induction h with
