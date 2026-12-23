@@ -79,4 +79,29 @@ letters. -/
   · rw [show friedmanF k = _ from ite_eq_right hk]
     exact lt
 
+/-- With one more letter in front, block i is the old block i - 1 and one more letter behind it. If
+one new block is part of another, then so are they without their last letters. -/
+@[googol_edge] theorem friedmanM_strictMono : StrictMono friedmanM := by
+  refine strictMono_nat_of_lt_succ fun k => ?_
+  by_cases hk : k = 0
+  · subst hk
+    refine lt_of_lt_of_le (b := ((1 : ℕ) : ℕ∞)) (by simp [friedmanM]) ?_
+    exact le_supOf ⟨[0], rfl, fun i j _ _ _ => by omega⟩
+  rw [show friedmanM k = _ from ite_eq_right hk]
+  refine supOf_lt_of_succ_le (friedmanM_finite (k + 1)) ⟨[], rfl, fun i j _ _ _ => by omega⟩ ?_
+  rintro m ⟨w, rfl, good⟩
+  refine le_supOf ⟨0 :: w, by simp, fun i j hi hij hj sub => ?_⟩
+  have block {i : ℕ} (hi : 2 ≤ i) (h : 2 * i ≤ w.length + 1) :
+      (((0 :: w).drop (i - 1)).take (i + 1)).dropLast =
+        (w.drop (i - 1 - 1)).take (i - 1 + 1) := by
+    obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le' hi
+    rw [show i + 2 - 1 = i + 1 from rfl, List.drop_succ_cons, List.dropLast_eq_take, List.take_take,
+      List.length_take, List.length_drop]
+    congr 1
+    omega
+  have := sub.reverse.tail.reverse
+  rw [List.tail_reverse, List.tail_reverse, List.reverse_reverse, List.reverse_reverse] at this
+  rw [block (by omega) (by omega), block (by omega) hj] at this
+  exact good (i - 1) (j - 1) (by omega) (by omega) (by omega) this
+
 end Googology
