@@ -79,4 +79,11 @@ Two of the additional arrows pay for base three. -/
   rw [← grahamSeq_eq] at h2
   omega
 
+/-! ## Level ω² -/
+
+/-- Biggol repeats the passage to an iteration a hundred times above level ω. Level ω² at three
+passes through level ω·2 at arguments above a hundred, and there it repeats it more often. -/
+@[googol_edge] theorem biggol_lt_wainerOmegaSquared : biggol < wainerOmegaSquared 3 :=
+  Nat.cast_lt.mpr (array_lt_block_three (c := 99) (by decide) (by decide))
+
 end Googology
