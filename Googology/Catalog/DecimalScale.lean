@@ -84,6 +84,23 @@ private theorem exp_seven {x : ℝ} (h : 7 ≤ x) : ((3 * (100 + 1) + 1 : ℕ) :
 @[googol_edge] theorem googolplex_lt_skewesConditional : googolplex < skewesConditional :=
   lt_ceil_of_succ (three_exp (exp_seven (by norm_num)))
 
+private theorem exp_le_three_pow {n : ℕ} {x : ℝ} (h : x ≤ n) : Real.exp x ≤ ((3 ^ n : ℕ) : ℝ) := by
+  have h1 := Real.exp_one_lt_d9
+  calc Real.exp x ≤ Real.exp n := Real.exp_le_exp.mpr h
+    _ = Real.exp 1 ^ n := by rw [← Real.exp_nat_mul, mul_one]
+    _ ≤ 3 ^ n := pow_le_pow_left₀ (Real.exp_pos 1).le (by linarith) n
+    _ = ((3 ^ n : ℕ) : ℝ) := by push_cast; rfl
+
+/-- Replacing e by three and 7.703 by eight gives 3^(3^(3^8)), and 3↑↑5 is 3^(3^(3^27)). -/
+@[googol_edge] theorem skewesConditional_lt_tetr3_five : skewesConditional < tetr3 5 := by
+  apply Nat.cast_lt.mpr
+  have h8 : (7703 / 1000 : ℝ) ≤ (8 : ℕ) := by norm_num
+  have bound := Nat.ceil_le.mpr (exp_le_three_pow (exp_le_three_pow (exp_le_three_pow h8)))
+  refine bound.trans_lt ?_
+  rw [arrow3_two_succ 4, arrow3_two_succ 3, arrow3_two_three]
+  have h {m n : ℕ} (hmn : m < n) : 3 ^ m < 3 ^ n := Nat.pow_lt_pow_right (by decide) hmn
+  exact h (h (by decide : 3 ^ 8 < 7625597484987))
+
 /-- Skewes's unconditional bound is about 10^(10^(10^964)), and the googolduplex is
 10^(10^(10^100)). -/
 @[googol_edge] theorem googolduplex_lt_skewesUnconditional : googolduplex < skewesUnconditional :=
