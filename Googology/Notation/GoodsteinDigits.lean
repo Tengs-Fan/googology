@@ -78,7 +78,8 @@ private theorem rebase_digits {b b' e a c d : ℕ} (hb : 2 ≤ b) (h4 : 4 ≤ b)
 def Reaches (n s e a c d : ℕ) : Prop :=
   ∃ t, t + 3 = s ∧ term n t = digits (t + 2) e a c d
 
-private theorem Reaches.next {n s e a c d e' a' c' d' : ℕ} (h : Reaches n s e a c d) (hs : 5 ≤ s)
+/-- One step subtracts one from the numeral, whose digits the base change has kept. -/
+theorem Reaches.next {n s e a c d e' a' c' d' : ℕ} (h : Reaches n s e a c d) (hs : 5 ≤ s)
     (he : e < s - 1) (ha : a < s - 1) (hc : c < s - 1) (hd : d < s - 1)
     (hdigits : digits s e a c d - 1 = digits s e' a' c' d') : Reaches n (s + 1) e' a' c' d' := by
   obtain ⟨t, rfl, ht⟩ := h
