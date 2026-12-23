@@ -1,7 +1,9 @@
 import Googology.Notation.CounterRuns
 import Googology.Notation.DiagonalScale
 import Googology.Notation.ForestWord
+import Googology.Notation.HalesJewettBound
 import Googology.Notation.RootColor
+import Googology.Notation.ShorterSubspace
 import Googology.Notation.WordMaps
 import Googology.Catalog.Ackermann
 import Googology.Catalog.CubeRamsey
@@ -15,9 +17,9 @@ import Googology.Catalog.WeakTree
 
 Tetration and pentation, the Ackermann diagonals, Graham's sequence and the Löb–Wainer levels form
 one chain. Each of these edges joins neighbours in the order of growth and holds from the least
-possible threshold on. Friedman's word and tuple problems and the tree functions are attached to
-this chain. Their exact values are mostly unknown, so a docstring there says whether the threshold
-is known to be the least one.
+possible threshold on. Friedman's word and tuple problems, the tree functions and the Ramsey
+numbers for words are attached to this chain. Their exact values are mostly unknown, so a docstring
+there says whether the threshold is known to be the least one.
 -/
 
 namespace Googology
@@ -153,7 +155,68 @@ proved. If tree(2) = 5, which the library lists as a claim, three is the least t
   exact (Nat.cast_le.mpr (Nat.le_add_left m _)).trans
     (le_supOf (RootColor.admissible_of_weak T bound bad))
 
+/-! ## Ramsey numbers for words and cubes -/
+
+/-- Shelah's cube lemma, used three times, leaves a space on which every word has the color of the
+word of zeros. The length is a tower of height below 2↑↑(2↑↑(3d + 2)), so it is below 2↑↑↑d once
+3d + 2 is at most 2↑↑↑(d − 3), and that begins at six. Below six the proof says nothing. -/
+@[googol_edge] theorem halesJewett_le_binaryPentation :
+    Fn.LeFrom 6 halesJewett binaryPentation := by
+  classical
+  intro d hd
+  exact Nat.cast_le.mpr ((Nat.find_min' (Cube.hj_exists d)
+    fun color => HalesJewettBound.exists_mono d rfl color).trans
+      (HalesJewettBound.size_size_size_le hd))
+
+/-- A coloring of four-letter words colors the edges of a cube with one more dimension, and the
+edges of a monochromatic subcube along one of its variables spell a tic-tac-toe space. This is
+Theorem 1.2 of Lavrov, Lee and Mackey, https://arxiv.org/abs/1304.6910. -/
+@[googol_edge] theorem ticTacToe_le_grahamDimension :
+    Fn.LeAffine 0 1 1 ticTacToe grahamDimension := by
+  classical
+  intro d _
+  rw [Nat.one_mul]
+  by_cases h : ∃ n, Cube.Graham (d + 1) n
+  · have dim : Cube.Graham (d + 1) (Nat.find h) := Nat.find_spec h
+    rw [grahamDimension, firstWitness_eq dim fun _ => Nat.find_min h]
+    generalize Nat.find h = n at dim
+    obtain ⟨space, -⟩ := dim fun _ => true
+    obtain ⟨m, rfl⟩ := ShorterSubspace.exists_succ space
+    have tic : Cube.TTT d m := SignedWord.exists_mono_space_of_edges dim
+    exact Nat.cast_le.mpr ((Nat.find_min' (Cube.ttt_exists d) tic).trans (Nat.le_succ m))
+  · rw [show grahamDimension (d + 1) = ⊤ by simp [grahamDimension, firstWitness, h]]
+    exact le_top
+
 /-! ## Growth -/
+
+/-- Forget the first letter of each word. The space keeps all but one of its variables, so one
+dimension less needs at least one letter less. -/
+@[googol_edge] theorem halesJewett_strictMono : StrictMono halesJewett := by
+  classical
+  refine strictMono_nat_of_lt_succ fun d => Nat.cast_lt.mpr ?_
+  have dim := Nat.find_spec (Cube.hj_exists (d + 1))
+  generalize Nat.find (Cube.hj_exists (d + 1)) = n at dim
+  obtain ⟨space, -⟩ := dim fun _ => true
+  obtain ⟨m, rfl⟩ := ShorterSubspace.exists_succ space
+  refine Nat.lt_succ_of_le (Nat.find_min' _ fun color => ?_)
+  obtain ⟨space, c, mono⟩ := dim fun w => color fun i => w i.succ
+  obtain ⟨small, g, -, value⟩ := ShorterSubspace.exists_tail space
+  exact ⟨small, c, fun x => (congrArg color (funext (value x))).trans (mono (g x))⟩
+
+/-- Forgetting the first letter also keeps the reversed coordinates of a tic-tac-toe space. -/
+@[googol_edge] theorem ticTacToe_strictMono : StrictMono ticTacToe := by
+  classical
+  refine strictMono_nat_of_lt_succ fun d => Nat.cast_lt.mpr ?_
+  have dim := Nat.find_spec (Cube.ttt_exists (d + 1))
+  generalize Nat.find (Cube.ttt_exists (d + 1)) = n at dim
+  obtain ⟨space, -⟩ := dim fun _ => true
+  obtain ⟨m, rfl⟩ := ShorterSubspace.exists_succ space
+  refine Nat.lt_succ_of_le (Nat.find_min' _ fun color => ?_)
+  obtain ⟨space, flip, c, mono⟩ := dim fun w => color fun i => w i.succ
+  obtain ⟨small, g, -, value⟩ := ShorterSubspace.exists_tail space
+  refine ⟨small, fun i => flip i.succ, c, fun x => ?_⟩
+  rw [← mono (g x)]
+  exact congrArg color (funext fun i => by simp only [Cube.signed, value])
 
 /-- The base, the arrow count and the right argument all grow. -/
 @[googol_edge] theorem ackermannNumber_strictMono : StrictMono ackermannNumber :=
