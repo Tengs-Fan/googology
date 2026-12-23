@@ -85,7 +85,8 @@ theorem exists_insensitive (u v : Fin 4) (l : ℕ) :
     refine ⟨both, fun x => ?_⟩
     rw [apply, apply]
     have first (a : Fin 4) (y) :
-        color (Fin.append (line fun _ => merge u v a) y) = color (Fin.append (line fun _ => a) y) := by
+        color (Fin.append (line fun _ => merge u v a) y) =
+          color (Fin.append (line fun _ => a) y) := by
       by_cases h : a = v
       · simpa [merge, h] using congrFun same y
       · simp [merge, h]

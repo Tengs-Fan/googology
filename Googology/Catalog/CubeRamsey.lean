@@ -1,6 +1,7 @@
 import Googology.Graph.Attr
 import Googology.Notation.FirstWitness
 import Googology.Notation.BinaryArrow
+import Googology.Notation.CubeCliques
 import Googology.Notation.CubeEdges
 import Googology.Notation.TicTacToeBound
 import Mathlib.Combinatorics.HalesJewett
@@ -153,6 +154,15 @@ adds two floors to a tower of twos, so the words need fewer than 2↑↑(2↑↑
   obtain ⟨n, lt, space⟩ := SignedWord.exists_length_six
   exact Nat.cast_lt.mpr ((Nat.find_min' (Cube.ttt_exists 6) space).trans_lt
     (Nat.lt_of_succ_lt lt))
+
+/-- After two uses of Shelah's cube lemma, the color of an edge between two copies of a
+1277-dimensional cube depends only on its lower end. A pigeonhole argument inside this cube gives
+five dimensions in which all main diagonals of one copy have the same color, and a short case
+distinction on the directions of edges finds a monochromatic planar clique there, unless there is
+one that uses edges between the copies. The tower of twos comes from the cube lemma alone. -/
+@[googol_edge] theorem grahamDimension_two_lt_lipka : grahamDimension 2 < lipkaBound := by
+  obtain ⟨n, lt, clique⟩ := SignedWord.exists_dimension
+  exact (firstWitness_le (P := Cube.Graham 2) clique).trans_lt (Nat.cast_lt.mpr lt)
 
 private theorem pent_step (n : ℕ) : arrow 2 3 (n + 1) = arrow 2 2 (arrow 2 3 n) := by rw [arrow]
 

@@ -66,8 +66,6 @@ theorem pair_bits : ∀ z, pair (fstBit z) (sndBit z) = z := by decide
 theorem fstBit_pair : ∀ p q, fstBit (pair p q) = p := by decide
 theorem sndBit_pair : ∀ p q, sndBit (pair p q) = q := by decide
 theorem pair_rev : ∀ p q, pair p.rev q.rev = (pair p q).rev := by decide
-theorem fstBit_rev : ∀ z, fstBit z.rev = (fstBit z).rev := by decide
-theorem sndBit_rev : ∀ z, sndBit z.rev = (sndBit z).rev := by decide
 
 end SignedWord
 end Googology

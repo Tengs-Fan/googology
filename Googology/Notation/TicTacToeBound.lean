@@ -58,8 +58,10 @@ letters matter. -/
 theorem exists_clamped {l : ℕ} (color : (Fin (size (size l 2) 2) → Fin 4) → Bool) :
     ∃ space : Subspace (Fin l) (Fin 4) (Fin (size (size l 2) 2)),
       ∀ x, color (space (clamp ∘ x)) = color (space x) := by
-  obtain ⟨outer, outer_eq⟩ := exists_insensitive 2 3 (size l 2) Bool (size (size l 2) 2) (by simp) color
-  obtain ⟨inner, inner_eq⟩ := exists_insensitive 1 0 l Bool (size l 2) (by simp) fun y => color (outer y)
+  obtain ⟨outer, outer_eq⟩ :=
+    exists_insensitive 2 3 (size l 2) Bool (size (size l 2) 2) (by simp) color
+  obtain ⟨inner, inner_eq⟩ :=
+    exists_insensitive 1 0 l Bool (size l 2) (by simp) fun y => color (outer y)
   let space : Subspace (Fin l) (Fin 4) (Fin (size (size l 2) 2)) :=
     ⟨fun i => (outer.idxFun i).elim .inl inner.idxFun, fun e => by
       obtain ⟨k, hk⟩ := inner.proper e
