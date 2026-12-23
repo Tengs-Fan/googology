@@ -37,4 +37,9 @@ theorem goucherGraphBound_lt_sscg_three : goucherGraphBound < sscg 3 := by
         mono.iterate _ (three.trans (SubcubicRun.iterate_ge grow d _ (by omega)))
     _ = g^[g (g 17)] (g (g 17)) := by rw [← Function.iterate_add_apply, ← hd]
 
+/-- The sequence for the iterated bound already passes TREE(3) when the first codes are used up. -/
+@[googol_edge]
+theorem tree_three_lt_sscg_three : tree 3 < sscg 3 :=
+  tree_three_lt_goucherGraphBound.trans goucherGraphBound_lt_sscg_three
+
 end Googology
