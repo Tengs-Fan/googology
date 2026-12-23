@@ -1,6 +1,8 @@
 import Googology.Catalog.LongSequences
+import Googology.Catalog.Trees
 import Googology.Notation.BadSequence
 import Googology.Notation.BinaryArrow
+import Googology.Notation.CombTree
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
@@ -123,5 +125,34 @@ theorem friedmanM_finite : Fn.AllFinite friedmanM := by
     ⟨fun t => List.length_take_le _ _, fun i j hij =>
       bad (k + i) (k + j) (by omega) (by omega) (by omega)⟩
   exact Nat.cast_le.mpr (by omega)
+
+/-- TREE(3) exceeds n(4), because each block of a longest word on four letters can be spelled by
+four successive trees with three colours, which gives more trees than the word has letters. -/
+@[googol_edge]
+theorem friedmanN_four_lt_tree_three : friedmanN 4 < tree 3 := by
+  obtain ⟨N, hN⟩ := CombTree.exists_word_bound 4
+  have finite : friedmanN 4 ≠ ⊤ := by
+    refine ne_top_of_le_ne_top (ENat.natCast_ne_top N) (supOf_le ?_)
+    rintro m ⟨w, -, bad⟩
+    exact Nat.cast_le.mpr (hN m w fun i j hij => bad (i + 1) (j + 1) i.succ_pos (by omega))
+  have longer {m : ℕ} (w : List (Fin 4)) (hw : w.length = m)
+      (bad : ∀ i j : ℕ, 0 < i → i < j → 2 * j ≤ m →
+        ¬ ((w.drop (i - 1)).take (i + 1)).Sublist ((w.drop (j - 1)).take (j + 1))) :
+      ((m + 1 : ℕ) : ℕ∞) ≤ tree 3 :=
+    (Nat.cast_le.mpr (by omega)).trans (le_supOf (CombTree.admissible_of_word w hw
+      fun i j hij => bad (i + 1) (j + 1) i.succ_pos (by omega)))
+  by_contra! h
+  obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp finite
+  rw [← hn] at h
+  have pos : 0 + 1 ≤ n := Nat.cast_le.mp
+    ((longer (m := 0) [] rfl fun _ _ _ _ _ => by omega).trans h)
+  have le : friedmanN 4 ≤ ((n - 1 : ℕ) : ℕ∞) := by
+    refine supOf_le ?_
+    rintro m ⟨w, hw, bad⟩
+    have := Nat.cast_le.mp ((longer w hw bad).trans h)
+    exact Nat.cast_le.mpr (by omega)
+  rw [← hn] at le
+  have := Nat.cast_le.mp le
+  omega
 
 end Googology
