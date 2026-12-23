@@ -1,6 +1,7 @@
 import Googology.Catalog.Ackermann
 import Googology.Catalog.FriedmanBounds
 import Googology.Catalog.Goodstein
+import Googology.Catalog.Graham
 import Googology.Notation.TupleBox
 import Googology.Notation.WordBox
 
@@ -48,5 +49,25 @@ times. -/
     (c := 1) (by omega) (fun q _ _ => by omega) fun i j hi hij hj => ?_)
   rw [WordBox.block_getD w 0 (by omega) (by omega), WordBox.block_getD w 0 (by omega) hj]
   exact bad i j hi hij hj
+
+/-- Level ω at k + 2 has at most as many arrows as Graham's sequence at k, from k = 2 on. The value
+m(1) = 11 is below g₁ = 3↑↑↑↑3. The threshold leaves out only the convention m(0) = 0. -/
+@[googol_edge] theorem friedmanM_le_grahamG : Fn.LeFrom 1 friedmanM grahamG := by
+  intro k hk
+  match k, hk with
+  | 1, _ =>
+    rw [friedmanM_one_eq_n_two, friedmanN_two]
+    exact Nat.cast_le.mpr ((by decide : 11 ≤ 4 + 9).trans (ArrowBases.add_nine_le_threes 4))
+  | k + 2, _ =>
+    refine (friedmanM_le_wainerOmega (k + 2) (Nat.zero_le _)).trans (Nat.cast_le.mpr ?_)
+    rw [Nat.one_mul]
+    refine (ArrowBases.block_le_threes (by omega)).trans (ArrowBases.threes_strict.monotone ?_)
+    have room := DiagonalScale.add_four_le_grahamSeq k
+    obtain ⟨n, hn⟩ := Nat.exists_eq_add_of_le' (by omega : 1 ≤ grahamSeq k)
+    change _ ≤ ArrowBases.threes (grahamSeq k)
+    rw [hn]
+    have := ArrowBases.two_mul_threes_le n
+    have := ArrowBases.add_nine_le_threes n
+    omega
 
 end Googology
