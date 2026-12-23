@@ -106,4 +106,22 @@ theorem friedmanF_finite : Fn.AllFinite friedmanF := by
   exact BadSequence.supOf_ne_top (S := fun i => {w : List (Fin k) | w.length ≤ i + 2})
     BadSequence.wellQuasiOrdered_sublist fun i => List.finite_length_le _ _
 
+/-- Every m(k) is finite, because the blocks of one long word, taken from position k onwards, form a
+bad sequence of words whose length Higman's lemma and Kőnig's lemma bound. -/
+@[googol_edge]
+theorem friedmanM_finite : Fn.AllFinite friedmanM := by
+  intro k
+  by_cases hk : k = 0
+  · simp [hk, friedmanM]
+  simp only [friedmanM, ite_eq_right hk]
+  obtain ⟨N, hN⟩ := BadSequence.exists_length_bound
+    (S := fun t => {w : List (Fin 2) | w.length ≤ k + t + 1})
+    BadSequence.wellQuasiOrdered_sublist fun t => List.finite_length_le _ _
+  refine ne_top_of_le_ne_top (ENat.natCast_ne_top (2 * (k + N) + 1)) (supOf_le ?_)
+  rintro m ⟨w, -, bad⟩
+  have := hN (m / 2 + 1 - k) (fun t => (w.drop (k + t - 1)).take (k + t + 1))
+    ⟨fun t => List.length_take_le _ _, fun i j hij =>
+      bad (k + i) (k + j) (by omega) (by omega) (by omega)⟩
+  exact Nat.cast_le.mpr (by omega)
+
 end Googology
