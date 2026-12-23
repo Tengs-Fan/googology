@@ -5,7 +5,8 @@ import Mathlib.Data.List.Basic
 
 Friedman's m(k) asks for the longest word on two letters in which no block from `i` through `2i`
 with `i ≥ k` is a subsequence of a later block from `j` through `2j`. For k = 3 the plain search of
-`WordSearch` is too slow for the kernel. This file has a faster one. It rests on four ideas.
+`WordSearch` compares hundreds of millions of letters, which is too much for the kernel. This file
+has a faster search. It rests on four ideas.
 
 * The letters before position `k` lie in no block, so only the word from position `k` on matters.
 * A block has few runs of equal letters, so a block is stored as the list of its run lengths.
@@ -21,8 +22,8 @@ The last two only decide which tests are skipped. A skipped test can make the se
 cannot make it wrong, so the proof does not mention them: a continuation is given up only when a
 block has been matched in full.
 
-The functions that the kernel evaluates are written with recursors, because the kernel is several
-times slower on the terms that structural recursion compiles to.
+The functions that do most of the work are written with recursors, so that the kernel does not have
+to unfold the terms that structural recursion compiles to.
 -/
 
 namespace Googology.RunSearch
@@ -181,8 +182,8 @@ inductive Blocks
 noncomputable def unlessAll (go : ℕ → Bool) (m : ℕ) : Bool :=
   Bool.rec (motive := fun _ => Bool) (go m) true (Nat.beq m 15)
 
-/-- Test the blocks `F` against `s`. `m` collects the marks, `Z` collects the blocks that sleep until
-the letter changes. `next` goes on when `F` is done, and `go` gets the marks, the blocks that are
+/-- Test the blocks `F` against `s`. `m` collects the marks, `Z` collects the blocks that sleep
+until the letter changes. `next` goes on when `F` is done, and `go` gets the marks, the blocks that are
 awake, and `Z`. -/
 noncomputable def scan (n : ℕ) (s : Runs)
     (next : ℕ → Blocks → (ℕ → Blocks → Blocks → Bool) → Bool) (F : Blocks) :
@@ -190,11 +191,13 @@ noncomputable def scan (n : ℕ) (s : Runs)
   Blocks.rec (motive := fun _ => ℕ → Blocks → (ℕ → Blocks → Blocks → Bool) → Bool) next
     (fun w P _ ih m Z go => Bool.rec (motive := fun _ => Bool)
       (ih m Z (fun m A => go m (.cons w P A)))
-      (matchRuns n (fun w => ih m Z (fun m A => go m (.cons w P A))) (fun w => ih m (.cons w P Z) go)
+      (matchRuns n (fun w => ih m Z (fun m A => go m (.cons w P A)))
+        (fun w => ih m (.cons w P Z) go)
         (fun m' => unlessAll (fun m => ih m Z (fun m A => go m (.cons n P A))) (Nat.lor m m')) s P)
       (Nat.ble w n)) F
 
-/-- Check the continuation with the given bit by `r` if it is not marked in `m`, then check `rest`. -/
+/-- Check the continuation with the given bit by `r` if it is not marked in `m`, then check
+`rest`. -/
 noncomputable def child (m bit : ℕ) (r rest : Bool) : Bool :=
   Bool.rec (motive := fun _ => Bool) rest (Bool.rec (motive := fun _ => Bool) false rest r)
     (Nat.beq (Nat.land m bit) 0)
@@ -232,7 +235,8 @@ theorem settleNew_sound {a : ℕ} {R : Runs} (hH : ∀ v, (spell l (.cons a R)).
     (h : settleNew n a asleep hit R = true) : Outcome l Hit awake asleep hit := by
   match a, R, hH, h with
   | 0, .nil, hH, h =>
-    exact .inr (.inr (.inr ⟨8, h, absurd rfl, absurd rfl, absurd rfl, fun _ => hH _ (by simp [spell])⟩))
+    exact .inr (.inr (.inr ⟨8, h, absurd rfl, absurd rfl, absurd rfl,
+      fun _ => hH _ (by simp [spell])⟩))
   | 1, .nil, hH, h =>
     exact .inr (.inr (.inr ⟨14, h, absurd rfl, fun _ => hH _ (by simp [spell]),
       fun _ => hH _ (by simp [spell]), fun _ => hH _ (by simp [spell])⟩))
@@ -254,7 +258,8 @@ theorem settleOld_sound {R : Runs} (hH : ∀ v, (spell (!l) R).Sublist v → Hit
   match R, hH, h with
   | .nil, hH, _ => exact .inl fun v => hH v (by simp [spell])
   | .cons 0 .nil, hH, h =>
-    exact .inr (.inr (.inr ⟨1, h, fun _ => hH _ (by simp [spell]), absurd rfl, absurd rfl, absurd rfl⟩))
+    exact .inr (.inr (.inr ⟨1, h, fun _ => hH _ (by simp [spell]), absurd rfl, absurd rfl,
+      absurd rfl⟩))
   | .cons 1 .nil, hH, h =>
     exact .inr (.inr (.inr ⟨7, h, fun _ => hH _ (by simp [spell]), fun _ => hH _ (by simp [spell]),
       fun _ => hH _ (by simp [spell]), absurd rfl⟩))
@@ -304,7 +309,8 @@ theorem matchRuns_sound : ∀ {s P : Runs} {c : Bool}, after c s = l →
 
 theorem Marks.lor {m m' : ℕ} (h : Marks l Hit m) (h' : Marks l Hit m') :
     Marks l Hit (Nat.lor m m') := by
-  have split {b : ℕ} (hb : Nat.land (Nat.lor m m') b ≠ 0) : Nat.land m b ≠ 0 ∨ Nat.land m' b ≠ 0 := by
+  have split {b : ℕ} (hb : Nat.land (Nat.lor m m') b ≠ 0) :
+      Nat.land m b ≠ 0 ∨ Nat.land m' b ≠ 0 := by
     by_contra hn
     rw [not_or, not_not, not_not] at hn
     refine hb ((Nat.and_or_distrib_right m m' b).trans ?_)
@@ -561,8 +567,8 @@ theorem ends_of_covered {k N : ℕ} {parts : List (List Bool)} (hk : 1 ≤ k)
 
 /-! ### Checking one word -/
 
-/-- `true` shows that the word `P` is not a subsequence of the word `T`. As in `matchRuns`, each letter
-is matched at its first possible place. An empty run inside `P` would spoil this, and then the
+/-- `true` shows that the word `P` is not a subsequence of the word `T`. As in `matchRuns`, each
+letter is matched at its first possible place. An empty run inside `P` would spoil this, and then the
 answer is `false`. -/
 def apart : Runs → Runs → Bool
   | P, .nil => match P with
@@ -628,8 +634,8 @@ theorem pairwise_of_allApart : ∀ {L : List Runs}, allApart L = true →
 
 /-- To check that a word is good, compare the run lengths of its blocks. -/
 theorem good_of_allApart {k : ℕ} {w : List Bool}
-    (h : allApart ((List.range' k (w.length / 2 + 1 - k)).map fun i => runs (block w i) true) = true) :
-    Good k w := by
+    (h : allApart ((List.range' k (w.length / 2 + 1 - k)).map fun i => runs (block w i) true) =
+      true) : Good k w := by
   intro i j hi hij hj
   have := List.pairwise_iff_getElem.mp (pairwise_of_allApart h) (i - k) (j - k) (by simp; omega)
     (by simp; omega) (by omega)

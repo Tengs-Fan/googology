@@ -1,5 +1,6 @@
 import Googology.Catalog.LongSequences
 import Googology.Notation.BinaryArrow
+import Googology.Notation.RunSearchThree
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
@@ -31,6 +32,18 @@ theorem friedmanM_two : friedmanM 2 = 31 := by
     exact ⟨_, rfl, good⟩
   · rintro m ⟨w, rfl, good⟩
     exact WordSearch.length_le_of_closed (k := 2) (by decide) (by decide +kernel) good
+
+/-- A word with the run lengths 3, 1, 1, 3, 3, 2, 10, 1, 23, 49, 97, 2, 4 has 199 letters and no
+nested pair of blocks from position 3 on. A search that adds two letters at a time and compares the
+run lengths of the blocks closes before length 200. -/
+@[googol_edge]
+theorem friedmanM_three : friedmanM 3 = 199 := by
+  change supOf _ = ((199 : ℕ) : ℕ∞)
+  apply supOf_eq
+  · obtain ⟨w, hw, good⟩ := RunSearch.exists_good
+    exact ⟨w, hw, hw ▸ good⟩
+  · rintro m ⟨w, rfl, good⟩
+    exact RunSearch.length_le_of_good good
 
 /-- Friedman's F(k) measures a sequence of whole words on k letters. Word i has
 length at most i + 1, starting at i = 1. No earlier word may be a subsequence of
