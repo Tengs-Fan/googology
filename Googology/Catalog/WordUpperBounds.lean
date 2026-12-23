@@ -1,6 +1,8 @@
 import Googology.Catalog.Ackermann
 import Googology.Catalog.FriedmanBounds
+import Googology.Catalog.Goodstein
 import Googology.Notation.TupleBox
+import Googology.Notation.WordBox
 
 /-!
 # Upper bounds for Friedman's word and tuple problems
@@ -29,5 +31,22 @@ of the Ackermann function, applied a few times. A(k, k) applies this row k + 1 t
     exact bound ⟨i, hi⟩
   · rw [old (hij.trans hj), old hj] at h
     exact bad ⟨i, hij.trans hj⟩ ⟨j, hj⟩ hij h
+
+/-- The block at position k has k + 1 letters, and no later block contains it. Matching these
+letters one after the other cuts a later block into at most k + 1 runs. A bad sequence of such run
+lengths ends within three iterations of level k + 1 at k + 2, and level ω iterates this level k + 2
+times. -/
+@[googol_edge] theorem friedmanM_le_wainerOmega :
+    Fn.LeAffine 0 1 2 friedmanM wainerOmega := by
+  intro k _
+  rw [friedmanM, Nat.one_mul]
+  split_ifs with hk
+  · exact zero_le
+  apply supOf_le
+  rintro m ⟨w, rfl, bad⟩
+  refine Nat.cast_le.mpr (WordBox.two_letters_le (x := fun q => w.getD (q - 1) 0) (b := 0)
+    (c := 1) (by omega) (fun q _ _ => by omega) fun i j hi hij hj => ?_)
+  rw [WordBox.block_getD w 0 (by omega) (by omega), WordBox.block_getD w 0 (by omega) hj]
+  exact bad i j hi hij hj
 
 end Googology
