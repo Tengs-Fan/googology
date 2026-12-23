@@ -30,4 +30,23 @@ open ArrowBases DiagonalScale
   have h3 : arrow3 3 8 < arrow3 3 11 := arrow3_strictMono 2 (by decide)
   omega
 
+/-! ## Pentation with base two -/
+
+private theorem binaryPentation_three_eq : arrow 2 3 3 = 65536 := by
+  have step (n : ℕ) : arrow 2 2 (n + 1) = 2 ^ arrow 2 2 n := by rw [arrow, arrow_one]
+  rw [show arrow 2 3 3 = arrow 2 2 (arrow 2 3 2) from arrow_succ_succ 2 2 2, arrow_two_two]
+  norm_num [step, show arrow 2 2 0 = 1 by rw [arrow]]
+
+/-- 2↑↑↑3 = 2↑↑4 = 65536. -/
+@[googol_edge] theorem four_thousand_lt_pentation_three : 4098 < binaryPentation 3 := by
+  change ((4098 : ℕ) : ℕ∞) < (arrow 2 3 3 : ℕ)
+  rw [binaryPentation_three_eq]
+  exact Nat.cast_lt.mpr (by decide)
+
+/-- 2↑↑↑3 = 65536. -/
+@[googol_edge] theorem pentation_three_lt : binaryPentation 3 < 187205 := by
+  change ((arrow 2 3 3 : ℕ) : ℕ∞) < (187205 : ℕ)
+  rw [binaryPentation_three_eq]
+  exact Nat.cast_lt.mpr (by decide)
+
 end Googology
