@@ -19,6 +19,7 @@ import Googology.Catalog.Ackermann
 import Googology.Catalog.ArrayBounds
 import Googology.Catalog.DecimalScale
 import Googology.Catalog.ArrowScale
+import Googology.Catalog.FunctionBounds
 import Googology.Catalog.FunctionScale
 import Googology.Claims.Friedman
 import Googology.Claims.Fish
