@@ -2,6 +2,7 @@ import Googology.Graph.Attr
 import Googology.Notation.FirstWitness
 import Googology.Notation.BinaryArrow
 import Googology.Notation.CubeEdges
+import Googology.Notation.TicTacToeBound
 import Mathlib.Combinatorics.HalesJewett
 import Mathlib.Data.Fin.Rev
 import Mathlib.Data.Sym.Sym2
@@ -142,6 +143,16 @@ private theorem tower_four : arrow 2 2 4 = 65536 := by
 
 @[googol_edge] theorem ticTacToe_six_le_halesJewett : ticTacToe 6 ≤ halesJewett 6 :=
   ticTacToe_le_halesJewett 6 (by decide)
+
+/-- Shelah's cube lemma, used twice, gives a 126-dimensional space on which a color depends only
+on whether each letter is at least 2. On the letters 1 and 2 the more frequent color then contains
+a six-dimensional tic-tac-toe space, because 126 = 2(2⁶ - 1). Each dimension in the cube lemma
+adds two floors to a tower of twos, so the words need fewer than 2↑↑(2↑↑5138) letters. -/
+@[googol_edge] theorem ticTacToe_six_lt_lipka : ticTacToe 6 < lipkaBound := by
+  classical
+  obtain ⟨n, lt, space⟩ := SignedWord.exists_length_six
+  exact Nat.cast_lt.mpr ((Nat.find_min' (Cube.ttt_exists 6) space).trans_lt
+    (Nat.lt_of_succ_lt lt))
 
 private theorem pent_step (n : ℕ) : arrow 2 3 (n + 1) = arrow 2 2 (arrow 2 3 n) := by rw [arrow]
 
