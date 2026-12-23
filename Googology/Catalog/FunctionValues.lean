@@ -1,5 +1,6 @@
 import Googology.Catalog.ArrowScale
 import Googology.Catalog.FunctionScale
+import Googology.Notation.DiagonalIterates
 
 /-!
 # Single values of the functions on the scale of numbers
@@ -10,7 +11,7 @@ neighbours among the named numbers.
 
 namespace Googology
 
-open ArrowBases DiagonalScale
+open ArrowBases DiagonalScale DiagonalIterates
 
 /-! ## The Ackermann–Péter diagonal -/
 
@@ -48,5 +49,25 @@ private theorem binaryPentation_three_eq : arrow 2 3 3 = 65536 := by
   change ((arrow 2 3 3 : ℕ) : ℕ∞) < (187205 : ℕ)
   rw [binaryPentation_three_eq]
   exact Nat.cast_lt.mpr (by decide)
+
+/-! ## Graham's sequence and level ω + 1 -/
+
+/-- Level ω at three is below 3↑↑6, far below the first Graham term. Two more steps on each side
+keep that order. -/
+@[googol_edge] theorem wainerOmegaSucc_lt_grahamG : wainerOmegaSucc 3 < grahamG 3 := by
+  apply Nat.cast_lt.mpr
+  have first : 2 * Wainer.block 1 3 < threes 4 := calc
+    2 * Wainer.block 1 3 ≤ arrow3 2 6 := two_mul_block_le rfl rfl
+    _ < arrow3 2 (arrow3 2 3) := arrow3_strictMono 1 (by rw [arrow3_two_three]; decide)
+    _ = threes 3 := (arrow3_succ_three 2).symm
+    _ ≤ threes 4 := threes_strict.monotone (by decide)
+  -- The value at three becomes a variable, so that Lean never evaluates it.
+  have two {x y : ℕ} (hx : 1 ≤ x) (h : 2 * x < y) :
+      Wainer.block 1 (Wainer.block 1 x) < threes (threes y) := by
+    have : 2 * Wainer.block 1 (Wainer.block 1 x) < threes (threes y) :=
+      two_mul_iterate_block_lt hx h 2
+    omega
+  rw [rise_one_three, grahamSeq_eq]
+  exact two ((by decide : 1 ≤ 3).trans (Wainer.le_block 1 3)) first
 
 end Googology
