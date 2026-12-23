@@ -2,6 +2,7 @@ import Googology.Graph.Attr
 import Googology.Catalog.Bowers
 import Googology.Notation.BusyBeaver
 import Googology.Notation.KropitzMachine
+import Googology.Notation.MarxenBuntrock
 
 /-!
 # Radó's busy beaver
@@ -44,6 +45,16 @@ theorem busyBeaver_one : busyBeaver 1 = 1 := by
   let printAndHalt : Beaver.Machine 1 := fun _ _ => (true, true, none)
   exact max_eq_one (fun M : Beaver.Machine 1 => Beaver.score M 0) printAndHalt Beaver.score_one_le
     (Beaver.score_immediate (mark := true) (dir := true) rfl)
+
+/-- The five-state machine of Marxen and Buntrock halts with 4098 ones. Fourteen rounds of a
+map like Collatz's turn the blank tape into a block of 12,284 ones, from which the machine halts. -/
+@[googol_edge]
+theorem le_busyBeaver_five : 4098 ≤ busyBeaver 5 := by
+  have score : Beaver.score Beaver.Marxen.machine 0 ≤ _ :=
+    Finset.le_sup (f := fun M : Beaver.Machine 5 => Beaver.score M 0) (Finset.mem_univ _)
+  rw [Beaver.Marxen.score_eq] at score
+  rw [← Nat.cast_ofNat]
+  exact Nat.cast_le.mpr score
 
 /-- Kropitz's six-state machine of May 2022 halts with at least `12 * 10↑↑15` ones, more than the
 decker, 10↑↑10. Fifteen rounds each replace the length `n` of a counter by about `3 ^ (n / 4 + 3) / 2`,
