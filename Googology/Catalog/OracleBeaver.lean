@@ -1,9 +1,13 @@
 import Googology.Catalog.BusyBeaverSteps
 import Googology.Catalog.Goodstein
+import Googology.Catalog.Trees
+import Googology.Notation.BadSequence
 import Googology.Notation.BeaverCompiler
 import Googology.Notation.GoodsteinPrimrec
 import Googology.Notation.GoodsteinOrdinalValue
+import Googology.Notation.Kruskal
 import Googology.Notation.OracleMachine
+import Googology.Notation.TreeSearch
 import Mathlib.Computability.RE
 
 /-!
@@ -122,6 +126,24 @@ private theorem eventuallyLT_busyBeaverSteps_of_search {f : Fn} {P : ℕ → ℕ
   classical
   obtain ⟨N, hN⟩ := eventuallyLT_busyBeaverSteps_of_computable (Computable.find hP total)
   exact ⟨N, fun n hn => (bound n _ (Nat.find_spec (total n))).trans_lt (hN n hn)⟩
+
+/-- A sequence of m trees is a finite table, so a program can test whether an admissible sequence of
+length m exists. Kruskal's theorem guarantees that the test fails for some m, and TREE is below the
+first such m. Ordinary Busy Beaver exceeds the result of this search at every sufficiently large
+input. -/
+@[googol_edge]
+theorem tree_eventuallyLT_busyBeaverSteps : Fn.EventuallyLT tree busyBeaverSteps := by
+  refine eventuallyLT_busyBeaverSteps_of_search (P := fun k m => ¬ TreeSearch.Found k m)
+    (PrimrecRel.not TreeSearch.primrecRel_found).computablePred (fun k => ?_) fun k m h => ?_
+  · obtain ⟨N, hN⟩ := BadSequence.exists_length_bound
+      (S := fun i => {T : LabelledTree k | T.size ≤ i + 1})
+      Kruskal.wellQuasiOrdered_embeds fun _ => Kruskal.finite_size_le _
+    refine ⟨N + 1, fun h => ?_⟩
+    obtain ⟨T, hT⟩ := TreeSearch.admissible_of_found h
+    exact (hN _ T hT).not_gt N.lt_succ_self
+  · refine supOf_le fun l ⟨T, bound, bad⟩ => Nat.cast_le.mpr (not_lt.mp fun hl => h ?_)
+    exact TreeSearch.found_of_admissible
+      ⟨fun i => T (i.castLE hl.le), fun i => bound _, fun i j hij => bad _ _ hij⟩
 
 /-- Every Goodstein sequence reaches zero, because replacing each base by ω gives ordinals that
 decrease at every step. The terms are primitive recursive, so running the sequence to zero computes
