@@ -70,4 +70,13 @@ keep that order. -/
   rw [rise_one_three, grahamSeq_eq]
   exact two ((by decide : 1 ≤ 3).trans (Wainer.le_block 1 3)) first
 
+/-- Graham and Rothschild make seven steps from 12 and Graham's sequence four steps from four.
+Two of the additional arrows pay for base three. -/
+@[googol_edge] theorem grahamG_four_lt_grahamRothschild : grahamG 4 < grahamRothschild := by
+  apply Nat.cast_lt.mpr
+  have h1 := grahamSeq_strictMono (by decide : 4 < 7)
+  have h2 := iterate_threes_add_three_le (by decide : 1 ≤ 4) (by decide : 4 + 3 ≤ 12) 7
+  rw [← grahamSeq_eq] at h2
+  omega
+
 end Googology
