@@ -2,6 +2,7 @@ import Googology.Catalog.Graham
 import Googology.Catalog.LongSequences
 import Googology.Notation.BinaryArrow
 import Googology.Notation.RunWord
+import Googology.Notation.ThreeLetterWord
 import Googology.Notation.WordStages
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
@@ -90,6 +91,13 @@ descent of such tuples gives a word longer than A₅(118). -/
 theorem friedmanBinary_lt_m83 : friedmanBinaryBound < friedmanM 83 := by
   obtain ⟨m, hm, h⟩ := RunWord.exists_word_from_83
   simp only [friedmanM, ite_eq_right (show ¬83 = 0 by decide)]
+  exact (Nat.cast_lt.mpr hm).trans_le (le_supOf h)
+
+/-- A seed in which the letter 0 occurs in each of the first 319485 blocks leaves room for coded
+tuples of 7200 numbers in the other two letters. -/
+@[googol_edge]
+theorem dougherty_lt_friedmanN_three : doughertyBound < friedmanN 3 := by
+  obtain ⟨m, hm, h⟩ := ThreeLetterWord.exists_word
   exact (Nat.cast_lt.mpr hm).trans_le (le_supOf h)
 
 /-- A countdown inside a four-letter word runs through 65 stages, and each stage passes the next
