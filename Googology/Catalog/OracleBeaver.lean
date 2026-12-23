@@ -1,6 +1,7 @@
 import Googology.Catalog.BusyBeaverSteps
 import Googology.Notation.HaltingSurvey
 import Googology.Notation.OracleMachine
+import Googology.Notation.OracleSurvey
 
 /-!
 # Oracle Busy Beaver functions
@@ -112,5 +113,22 @@ theorem busyBeaverSteps_eventuallyLT_oneJump : Fn.EventuallyLT busyBeaverSteps b
     exact Nat.zero_lt_one.trans <| beats (fun _ _ => (false, false, none)) 1 rfl fun t ht => by
       obtain rfl : t = 0 := by omega
       exact Option.some_ne_none _
+
+/-- Busy Beaver machines with the oracle O' eventually outlast those with the oracle O if O' can
+answer the questions to O and the halting questions about machines with the oracle O. -/
+private theorem oracleTime_eventuallyLT {O O' : OracleBeaver.Oracle}
+    (weak : OracleReduction.Reduces O O') (halting : OracleReduction.Reduces (OracleBeaver.jump O) O') :
+    Fn.EventuallyLT (oracleTime O) (oracleTime O') := by
+  obtain ⟨N, hN⟩ := OracleSurvey.exists_forall_longest_lt weak halting
+  refine ⟨N + 1, fun n hn => ?_⟩
+  obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  exact Nat.cast_lt.mpr (hN n (by omega))
+
+/-- With the second jump, a machine can ask which n-state machines with the halting oracle halt and
+what that oracle answers them, so for large n it can run each of those and outlast them all. -/
+@[googol_edge]
+theorem busyBeaverOneJump_eventuallyLT_twoJumps :
+    Fn.EventuallyLT busyBeaverOneJump busyBeaverTwoJumps :=
+  oracleTime_eventuallyLT (OracleReduction.reduces_jump _) (OracleReduction.reduces_self _)
 
 end Googology
