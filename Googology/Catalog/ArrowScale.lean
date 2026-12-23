@@ -1,7 +1,10 @@
-import Googology.Notation.ArrowBases
+import Googology.Notation.ArrowIterates
 import Googology.Catalog.ArrayBounds
+import Googology.Catalog.Conway
 import Googology.Catalog.CubeRamsey
 import Googology.Catalog.FriedmanBounds
+import Googology.Catalog.Goodstein
+import Googology.Catalog.Moser
 
 /-!
 # One scale for the numbers written with arrows
@@ -130,5 +133,116 @@ private theorem pentation_two_three : arrow 2 3 3 = arrow 2 2 4 := by
 @[googol_edge] theorem trisept_lt_gagol : trisept < gagol :=
   Nat.cast_lt.mpr ((arrow_base_strict (by decide : 2 ≤ 7) (by decide : 7 < 10) 7 6).trans
     (arrow_strict (by decide) 7 (by decide : 7 < 100)))
+
+/-! ## Between a hundred arrows and the third Graham term -/
+
+/-- A hundred arrows between tens against 7197 arrows after a two. -/
+@[googol_edge] theorem boogol_lt_dougherty : boogol < doughertyBound :=
+  Nat.cast_lt.mpr ((arrow_lt_arrow_add_three (by decide) le_rfl le_rfl 98 10).trans_le
+    ((binaryArrow_rank_mono 13 (by decide : 100 ≤ 7197)).trans
+      ((binaryArrow_strict 7197).monotone (by decide : 13 ≤ 158386))))
+
+private theorem dougherty_args : 158386 ≤ threes 7197 := calc
+  158386 ≤ 7625597484987 := by decide
+  _ = threes 2 := arrow3_two_three.symm
+  _ ≤ threes 7197 := threes_strict.monotone (by decide)
+
+private theorem threes_two_le_mega : 7625597484987 ≤ polygon 2 2 := by
+  rw [← arrow3_two_three]
+  exact (arrow3_mono 2 (by decide : 3 ≤ 258)).trans arrow3_two_le_polygon_two_two
+
+/-- Dougherty's bound is below 3 ↑⁷¹⁹⁸ 3, and the second Graham term has g₁ arrows. -/
+@[googol_edge] theorem dougherty_lt_grahamG_two : doughertyBound < grahamG 2 := by
+  apply Nat.cast_lt.mpr
+  have hg : 7198 < grahamSeq 1 := calc
+    7198 < 7625597484987 := by decide
+    _ = threes 2 := arrow3_two_three.symm
+    _ ≤ threes 4 := threes_strict.monotone (by decide)
+    _ = grahamSeq 1 := grahamSeq_one.symm
+  exact ((arrow_base_mono le_rfl (by decide) 7197 158386).trans
+    (arrow3_le_threes_succ dougherty_args)).trans_lt (threes_strict hg)
+
+/-- Moser's polygon has about a mega sides, and each side is worth an arrow. -/
+@[googol_edge] theorem dougherty_lt_moser : doughertyBound < moser := by
+  apply Nat.cast_lt.mpr
+  have hm := threes_two_le_mega
+  generalize polygon 2 2 = m at *
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 7202 ≤ m)
+  rw [show k + 7202 - 3 = (k + 7198) + 1 by omega, polygon_succ_two]
+  have inner : 256 ≤ polygon (k + 7198) 2 := by
+    rw [← polygon_one_two]
+    exact polygon_level_mono (by omega) (by decide)
+  calc arrow 2 7197 158386 ≤ arrow3 7197 158386 := arrow_base_mono le_rfl (by decide) _ _
+    _ ≤ arrow3 7198 3 := arrow3_le_threes_succ dougherty_args
+    _ < arrow3 7198 256 := arrow3_strictMono 7197 (by decide)
+    _ ≤ arrow3 (k + 7198 + 1) 256 := arrow3_level_mono (by omega) (by decide)
+    _ ≤ polygon (k + 7198) 256 := arrow3_le_polygon _ (by decide)
+    _ ≤ polygon (k + 7198) (polygon (k + 7198) 2) := polygon_mono _ inner
+
+/-- The arrow count g₁ of the second Graham term is smaller than the arrow count boogol. -/
+@[googol_edge] theorem grahamG_two_lt_boogolplex : grahamG 2 < boogolplex := by
+  apply Nat.cast_lt.mpr
+  have hg : grahamSeq 1 < arrow 10 100 10 :=
+    Nat.cast_lt.mp (grahamG_one_lt_tridecal.trans tridecal_lt_boogol)
+  exact (threes_strict hg).trans_le ((arrow3_le_arrow_ten _ 3).trans
+    ((arrow_strict (by decide) _).monotone (by decide : 3 ≤ 10)))
+
+/-- Level ω at n is at least 2 ↑ⁿ⁻¹ n. The first of its three steps from 3 passes 100, the second
+the boogol, and the third the boogolplex. -/
+@[googol_edge] theorem boogolplex_lt_wainerOmegaSucc : boogolplex < wainerOmegaSucc 3 := by
+  apply Nat.cast_lt.mpr
+  change arrow 10 (arrow 10 100 10) 10 < _
+  rw [rise_one_three]
+  have step {n x : ℕ} (h : n < x) (hx : 13 ≤ x) : arrow 10 n 10 < Wainer.block 1 x :=
+    (arrow_ten_ten_lt_friedmanDiagonal h hx).trans_le (friedmanDiagonal_le_block (by omega))
+  have start : 100 < Wainer.block 1 3 := by
+    have h (e : ℕ) : 100 < 2 ^ e * 402653184 :=
+      (by decide : 100 < 402653184).trans_le (Nat.le_mul_of_pos_left _ (Nat.two_pow_pos e))
+    rw [block_three]
+    exact h _
+  have start' : 13 ≤ Wainer.block 1 3 := (by decide : 13 ≤ 100).trans start.le
+  exact step (step start start') (start'.trans (Wainer.le_block 1 _))
+
+/-- Level ω at n is at most 3 ↑²ⁿ 3, so three such steps from 3 stay below three steps of
+n ↦ 2 ↑ⁿ 3 from 12. The Graham–Rothschild bound makes seven. -/
+@[googol_edge] theorem wainerOmegaSucc_lt_grahamRothschild :
+    wainerOmegaSucc 3 < grahamRothschild := by
+  apply Nat.cast_lt.mpr
+  rw [rise_one_three]
+  let F := fun m => arrow 2 m 3
+  change _ < F^[7] 12
+  -- One level-ω step fits inside one step of `F`, with room to double the value.
+  have step {n x : ℕ} (hn : 1 ≤ n) (h : 2 * n + 3 ≤ x) : 2 * Wainer.block 1 n + 3 ≤ F x := by
+    obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le' (by omega : 1 ≤ 2 * n)
+    have h1 := block_le_threes hn
+    have h2 := two_mul_threes_le (2 * n)
+    have h3 : threes (2 * n + 1) < arrow 2 (2 * n + 3) 3 := by
+      rw [hk]
+      exact threes_lt_arrow_two_three k
+    have h4 : arrow 2 (2 * n + 3) 3 ≤ F x := binaryArrow_rank_mono 3 h
+    omega
+  have grow (n : ℕ) := Wainer.le_block 1 n
+  have pos {n : ℕ} (hn : 1 ≤ n) : 1 ≤ Wainer.block 1 n := hn.trans (grow n)
+  have idle {n x : ℕ} (hn : 1 ≤ n) (h : 2 * n + 3 ≤ x) : 2 * n + 3 ≤ F x := by
+    have := step hn h
+    have := grow n
+    omega
+  have p1 := pos (by decide : 1 ≤ 3)
+  have p3 := pos (pos p1)
+  have h := idle p3 (idle p3 (idle p3 (idle p3 (step (pos p1) (step p1 (step (x := 12)
+    (by decide : 1 ≤ 3) (by decide)))))))
+  simp only [Function.iterate_succ_apply', Function.iterate_zero_apply]
+  omega
+
+/-- Each step n ↦ 2 ↑ⁿ 3 is at most the step n ↦ 3 ↑ⁿ 3 of the chain, which makes 63 of them
+from 27, against seven from 12. -/
+@[googol_edge] theorem grahamRothschild_lt_chainLower : grahamRothschild < chainLower := by
+  apply Nat.cast_lt.mpr
+  change (fun m => arrow 2 m 3)^[7] 12 < threes^[63] 27
+  calc (fun m => arrow 2 m 3)^[7] 12 ≤ threes^[7] 12 :=
+        (threes_strict.monotone.le_iterate_of_le arrow_two_three_le_threes 7 12)
+    _ < threes^[7] 27 := threes_strict.iterate 7 (by decide)
+    _ ≤ threes^[63] 27 := Function.monotone_iterate_of_id_le
+        (fun n => (Nat.le_add_right n 9).trans (add_nine_le_threes n)) (by decide : 7 ≤ 63) 27
 
 end Googology
