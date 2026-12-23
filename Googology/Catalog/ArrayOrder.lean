@@ -4,7 +4,11 @@ import Googology.Notation.LinearArrayOrder
 /-!
 # The named arrays in order
 
-Two rows of tens and hundreds are decided by the last entry that differs.
+From the biggol to the goobolplex the names alternate between rows of tens and hundreds and rows
+that repeat a small number such as three. Two rows with base ten are decided by the last entry that
+differs. This stays true when the larger row has base three, because base ten is worth no more than
+a fourfold prime there. In the other direction a row of threes is below a row of tens and hundreds
+that is larger in every entry.
 -/
 
 namespace Googology
@@ -60,5 +64,82 @@ private theorem value_lt {a b c d : ℕ} {cs ds : List ℕ}
 @[googol_edge] theorem iteral_lt_goobol : iteral < goobol :=
   value_lt (run_ten_lt_replicate (low := List.replicate 8 9) (l := 98) (c := 9) (by decide)
     (by decide) (by decide) (by decide) (by decide) (by decide))
+
+/-! ## A larger last entry at a smaller base -/
+
+/-- Base ten and a third entry of one hundred do not make up for a fourth entry of two
+against three. -/
+@[googol_edge] theorem biggol_lt_tetratri : biggol < tetratri :=
+  value_lt (run_ten_lt (low := [99]) (up := [2]) (by decide) (by decide) rfl (by decide)
+    (by decide) (by decide : 1 < 2) .nil)
+
+/-- The fourth entries are three and four, which decides against base ten. -/
+@[googol_edge] theorem baggol_lt_supertet : baggol < supertet :=
+  value_lt (run_ten_lt (low := [99]) (up := [3]) (by decide) (by decide) rfl (by decide)
+    (by decide) (by decide : 2 < 3) .nil)
+
+/-- The fifth entries are two and three, which outweighs a fourth entry of one hundred. -/
+@[googol_edge] theorem triggol_lt_pentatri : triggol < pentatri :=
+  value_lt (run_ten_lt (low := [9, 99]) (up := [2, 2]) (by decide) (by decide) rfl (by decide)
+    (by decide) (by decide : 1 < 2) .nil)
+
+/-- The fifth entries are four and five, which outweighs a fourth entry of one hundred. -/
+@[googol_edge] theorem treegol_lt_superpent : treegol < superpent :=
+  value_lt (run_ten_lt (low := [9, 99]) (up := [4, 4]) (by decide) (by decide) rfl (by decide)
+    (by decide) (by decide : 3 < 4) .nil)
+
+/-- Six threes outweigh five entries, although the fifth entry of the quadroogol is one hundred. -/
+@[googol_edge] theorem quadroogol_lt_hexatri : quadroogol < hexatri :=
+  value_lt (run_ten_lt_replicate (low := [9, 9, 99]) (l := 4) (c := 2) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide))
+
+/-! ## Rows that are larger in every entry -/
+
+/-- Each entry of the baggol is at least three. -/
+@[googol_edge] theorem tetratri_lt_baggol : tetratri < baggol :=
+  value_lt (run_lt_run le_rfl (by decide) (by decide) (by decide) (by simp))
+
+/-- Each entry of the beegol is at least four. -/
+@[googol_edge] theorem supertet_lt_beegol : supertet < beegol :=
+  value_lt (run_lt_run (by decide) (by decide) (by decide) (by decide) (by simp))
+
+/-- Each entry of the traggol is at least three. -/
+@[googol_edge] theorem pentatri_lt_traggol : pentatri < traggol :=
+  value_lt (run_lt_run le_rfl (by decide) (by decide) (by decide) (by simp))
+
+/-- Five fives against five tens. -/
+@[googol_edge] theorem superpent_lt_pentadecal : superpent < pentadecal :=
+  value_lt (run_lt_run (by decide) (by decide) (by decide) (by decide) (by simp))
+
+/-- Six threes against six tens. -/
+@[googol_edge] theorem hexatri_lt_hexadecal : hexatri < hexadecal :=
+  value_lt (run_lt_run le_rfl (by decide) (by decide) (by decide) (by simp))
+
+/-! ## Rows whose length is itself a large number -/
+
+/-- The dupertri has tritri entries, far more than the one hundred of the goobol. -/
+@[googol_edge] theorem goobol_lt_dupertri : goobol < dupertri := by
+  have long : 100 < tritri.toNat := by
+    change 100 < arrow3 3 3
+    have := arrow3_level_mono (by decide : 2 ≤ 3) (by decide : 1 ≤ 3)
+    rw [arrow3_two_three] at this
+    omega
+  apply value_lt
+  rw [List.map_replicate, List.map_replicate]
+  exact run_ten_lt_replicate (by decide) (by decide) (by decide) (by simp) (by simp)
+    (by simp; omega)
+
+/-- The goobolplex has goobol entries, more than the tritri entries of the dupertri, and
+each of them is larger. -/
+@[googol_edge] theorem dupertri_lt_goobolplex : dupertri < goobolplex := by
+  have long : tritri.toNat ≤ goobol.toNat := by
+    change arrow 3 (2 + 1) 3 ≤ value 10 10 (List.replicate 98 10)
+    rw [← three_entries, value_eq_run, value_eq_run, List.map_replicate]
+    exact run_replicate_le (k := 1) (c := 2) le_rfl (by decide) (by decide) (by decide) (by decide)
+      (by decide)
+  apply value_lt
+  rw [List.map_replicate, List.map_replicate]
+  exact (run_replicate_le le_rfl (by decide : 3 ≤ 10) (by decide) le_rfl (by decide)
+    (Nat.sub_le_sub_right long 2)).trans_lt (run_strict (by decide) (by decide) (by decide) _)
 
 end Googology
