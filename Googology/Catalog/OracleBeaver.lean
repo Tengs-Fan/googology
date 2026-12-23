@@ -138,4 +138,11 @@ theorem busyBeaverTwoJumps_eventuallyLT_threeJumps :
     Fn.EventuallyLT busyBeaverTwoJumps busyBeaverThreeJumps :=
   oracleTime_eventuallyLT (OracleReduction.reduces_jump _) (OracleReduction.reduces_self _)
 
+/-- The oracle at ω answers questions to the third and to the fourth jump, which is enough to find
+and run all n-state machines with the third jump that halt. -/
+@[googol_edge]
+theorem busyBeaverThreeJumps_eventuallyLT_omega :
+    Fn.EventuallyLT busyBeaverThreeJumps busyBeaverOmega :=
+  oracleTime_eventuallyLT (OracleReduction.reduces_omega 2) (OracleReduction.reduces_omega 3)
+
 end Googology
