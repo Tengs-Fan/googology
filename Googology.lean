@@ -10,6 +10,7 @@ import Googology.Catalog.Bowers
 import Googology.Catalog.Moser
 import Googology.Catalog.SmallValues
 import Googology.Catalog.WordUpperBounds
+import Googology.Catalog.FunctionValues
 import Googology.Claims.Moser
 import Googology.Catalog.Trees
 import Googology.Catalog.Subcubic
