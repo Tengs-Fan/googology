@@ -42,4 +42,9 @@ theorem goucherGraphBound_lt_sscg_three : goucherGraphBound < sscg 3 := by
 theorem tree_three_lt_sscg_three : tree 3 < sscg 3 :=
   tree_three_lt_goucherGraphBound.trans goucherGraphBound_lt_sscg_three
 
+/-- Ten more vertices in the budget can only help. -/
+@[googol_edge]
+theorem tree_three_lt_sscg_thirteen : tree 3 < sscg 13 :=
+  tree_three_lt_sscg_three.trans_le (sscg_monotone (by decide))
+
 end Googology
