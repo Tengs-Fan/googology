@@ -1,6 +1,10 @@
+import Googology.Catalog.Ackermann
 import Googology.Catalog.BowersArrays
+import Googology.Catalog.FriedmanBounds
 import Googology.Catalog.Goodstein
 import Googology.Catalog.WordUpperBounds
+import Googology.Notation.AckermannLevels
+import Googology.Notation.CounterRuns
 import Googology.Notation.DiagonalIterates
 import Googology.Notation.LinearArrayLevels
 
@@ -39,5 +43,26 @@ entry of four is worth three more levels. The baggol has one hundred there. -/
   refine (LinearArrayLevels.rise_block_lt_array 2 3 (by decide : 1 ≤ 3)).trans_le ?_
   rw [LinearArray.Order.value_eq_run, LinearArray.Order.value_eq_run]
   exact LinearArray.Order.run_controls_le (by decide) (by decide) (by decide) (by simp)
+
+/-! ## The Ackermann–Péter diagonal -/
+
+private theorem ackermann_le_friedmanVector {n : ℕ} (hn : 3 ≤ n) :
+    ackermann n ≤ friedmanVector (n + 1) := by
+  obtain ⟨m, hm, u, hu, bad⟩ := CounterRuns.exists_tuple_run n 1
+  have h := AckermannLevels.ack_add_four_le hn
+  rw [show 1 + 2 = 3 from rfl] at hm
+  rw [friedmanVector, ite_eq_right (Nat.succ_ne_zero n)]
+  exact (Nat.cast_le.mpr (by omega : ack n n ≤ m - 1)).trans (le_supOf ⟨fun i => u (i + 1),
+    fun i => (hu _ (by omega) (by omega)).2,
+    fun i j h => bad _ _ (by omega) (Nat.succ_lt_succ h) (by omega)⟩)
+
+/-- Counting down in n + 1 coordinates takes 2 ↑ⁿ 3 − 4 steps, and A(n, n) = 2 ↑ⁿ⁻² (n + 3) − 3 is
+smaller from n = 3 on. The threshold ten is not the least one. It keeps the comparison to numbers
+that are in the register. -/
+@[googol_edge] theorem ackermann_le_friedmanVector_succ :
+    Fn.LeAffine 10 1 1 ackermann friedmanVector := by
+  intro n hn
+  rw [Nat.one_mul]
+  exact ackermann_le_friedmanVector (by omega)
 
 end Googology
