@@ -43,4 +43,9 @@ noncomputable def fishThree : Num :=
 theorem graham_lt_fishOne : graham < fishOne :=
   Nat.cast_lt.mpr (Fish.grahamSeq_lt_iterate_next₁ 62)
 
+/-- The second version exceeds the first. -/
+@[googol_edge]
+theorem fishOne_lt_fishTwo : fishOne < fishTwo :=
+  Nat.cast_lt.mpr (Fish.iterate_next₁_lt_iterate_next₂ 61)
+
 end Googology
