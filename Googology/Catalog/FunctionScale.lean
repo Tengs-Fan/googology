@@ -1,20 +1,23 @@
 import Googology.Notation.CounterRuns
 import Googology.Notation.DiagonalScale
+import Googology.Notation.ForestWord
+import Googology.Notation.RootColor
 import Googology.Notation.WordMaps
 import Googology.Catalog.Ackermann
 import Googology.Catalog.CubeRamsey
 import Googology.Catalog.FriedmanBounds
 import Googology.Catalog.Goodstein
 import Googology.Catalog.Graham
+import Googology.Catalog.WeakTree
 
 /-!
 # One scale for the functions
 
 Tetration and pentation, the Ackermann diagonals, Graham's sequence and the Löb–Wainer levels form
 one chain. Each of these edges joins neighbours in the order of growth and holds from the least
-possible threshold on. Friedman's word and tuple problems are attached to this chain. Their exact
-values are mostly unknown, so a docstring there says whether the threshold is known to be the least
-one.
+possible threshold on. Friedman's word and tuple problems and the tree functions are attached to
+this chain. Their exact values are mostly unknown, so a docstring there says whether the threshold
+is known to be the least one.
 -/
 
 namespace Googology
@@ -123,6 +126,32 @@ m(2) = 31 and n(2) = 11, which the library lists as claims from Friedman's paper
   apply supOf_le
   rintro m ⟨w, hw, bad⟩
   exact le_supOf (WordMaps.exists_word_of_late hk w hw bad)
+
+/-! ## Trees -/
+
+/-- A word on k letters becomes a path with two side paths for each letter. Letter j has side paths
+of j + 1 and 2k - 1 - j vertices, so no letter fits into another one. Stars with many branches fill
+the positions before the first word. From k = 8 on there are enough of them. Whether the comparison
+already holds for a smaller k is not settled by this proof. -/
+@[googol_edge] theorem friedmanF_le_weakTree : Fn.LeFrom 8 friedmanF weakTree := by
+  intro k hk
+  have pos : k ≠ 0 := by omega
+  rw [friedmanF, ite_eq_right pos]
+  apply supOf_le
+  rintro m ⟨w, bound, bad⟩
+  obtain ⟨l, hl, trees⟩ := ForestWord.exists_trees_of_words hk w bound bad
+  exact (Nat.cast_le.mpr hl).trans (le_supOf trees)
+
+/-- The weak tree problem lets tree i have i + n vertices, and TREE only i. With three or more
+colours, paths with a coloured root fill enough positions to make up for that. TREE(2) = 3 is
+proved. If tree(2) = 5, which the library lists as a claim, three is the least threshold. -/
+@[googol_edge] theorem weakTree_le_tree : Fn.LeFrom 3 weakTree tree := by
+  intro n hn
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  apply supOf_le
+  rintro m ⟨T, bound, bad⟩
+  exact (Nat.cast_le.mpr (Nat.le_add_left m _)).trans
+    (le_supOf (RootColor.admissible_of_weak T bound bad))
 
 /-! ## Growth -/
 
