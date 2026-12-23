@@ -1,6 +1,8 @@
 import Googology.Catalog.Trees
 import Googology.Notation.ForkTree
 import Googology.Notation.SmallTree
+import Googology.Notation.BadSequence
+import Googology.Notation.Kruskal
 
 /-!
 # Kruskal’s weak tree function
@@ -112,5 +114,12 @@ step number, and this happens 51 times. The sequence is Giroux's. -/
 theorem weakTree_three_lower : 844424930131960 ≤ weakTree 3 := by
   obtain ⟨T, bound, bad⟩ := BadRun.toFin (m := 844424930131960) ForkTree.giroux_run
   exact le_supOf (m := 844424930131960) ⟨T, fun i => (bound i).trans (by omega), bad⟩
+
+/-- Every tree(n) is finite, because Kruskal's theorem rules out an infinite bad sequence of trees
+and the size bound leaves finitely many candidates at each position. -/
+@[googol_edge]
+theorem weakTree_finite : Fn.AllFinite weakTree := fun n =>
+  BadSequence.supOf_ne_top (S := fun i => {T : LabelledTree 1 | T.size ≤ i + 1 + n})
+    Kruskal.wellQuasiOrdered_embeds fun _ => Kruskal.finite_size_le _
 
 end Googology
