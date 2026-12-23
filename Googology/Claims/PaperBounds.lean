@@ -23,9 +23,6 @@ theorem goodstein_four_lt_wainer : goodstein 4 < wainerOmega 3 := by sorry
 theorem goodstein_four_lt_five : goodstein 4 < goodstein 5 := by sorry
 
 @[googol_edge "Friedman, Long Finite Sequences, §6, Dougherty’s computations after Theorem 6.7. https://doi.org/10.1006/jcta.2000.3154"]
-theorem friedmanM_two : friedmanM 2 = 31 := by sorry
-
-@[googol_edge "Friedman, Long Finite Sequences, §6, Dougherty’s computations after Theorem 6.7. https://doi.org/10.1006/jcta.2000.3154"]
 theorem friedmanM_three : friedmanM 3 = 199 := by sorry
 
 @[googol_edge "Friedman, Long Finite Sequences, §6, Dougherty’s witness immediately before Theorem 6.8. https://doi.org/10.1006/jcta.2000.3154"]
