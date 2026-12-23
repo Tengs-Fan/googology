@@ -68,16 +68,27 @@ private theorem exp_nat_le (n : ℕ) : Real.exp n ≤ 2.7182818286 ^ n := by
   rw [← mul_one (n : ℝ), Real.exp_nat_mul]
   exact pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_d9.le n
 
-private theorem exp_le_ten_pow {x : ℝ} {n : ℕ} (h : x ≤ n) :
-    Real.exp x ≤ ((10 ^ n : ℕ) : ℝ) := by
+private theorem exp_le_three_pow {x : ℝ} {n : ℕ} (h : x ≤ n) :
+    Real.exp x ≤ ((3 ^ n : ℕ) : ℝ) := by
   rw [Nat.cast_pow]
   exact ((Real.exp_le_exp.mpr h).trans (exp_nat_le n)).trans
     (pow_le_pow_left₀ (by norm_num) (by norm_num) n)
 
-/-- Replacing e by 10 in the two outer exponentials leaves exp(exp(7.705)) ≤ 10^1000 to show. The
-number exp(7.705) is about 2219, and 10^1000 is above e^2300, since 10^10 is above e^23. -/
+private theorem exp_le_ten_pow {x : ℝ} {n : ℕ} (h : x ≤ n) :
+    Real.exp x ≤ ((10 ^ n : ℕ) : ℝ) :=
+  (exp_le_three_pow h).trans (Nat.cast_le.mpr (Nat.pow_le_pow_left (by decide) n))
+
+/-- The exponent stays a variable here, so that the kernel never evaluates the tower. -/
+private theorem ceil_exp_lt {x : ℝ} {n : ℕ} (h : x ≤ ((10 ^ n : ℕ) : ℝ)) :
+    ⌈Real.exp x⌉₊ < 10 ^ (10 ^ n) :=
+  (Nat.ceil_le.mpr (exp_le_three_pow h)).trans_lt
+    (Nat.pow_lt_pow_left (by decide) (Nat.pow_pos (by decide)).ne')
+
+/-- Replacing e by 3 in the outermost exponential and by 10 in the next one leaves
+exp(exp(7.705)) ≤ 10^1000 to show. The number exp(7.705) is about 2219, and 10^1000 is above
+e^2300, since 10^10 is above e^23. A power of 3 is strictly below the same power of 10. -/
 @[googol_edge]
-theorem skewesUnconditional_le_decimal : skewesUnconditional ≤ skewesDecimal := by
+theorem skewesUnconditional_lt_decimal : skewesUnconditional < skewesDecimal := by
   -- 7.705 is below 54/7, and e^54 is below 2300^7.
   have h1 : Real.exp (7705 / 1000) ≤ 2300 := by
     refine le_of_pow_le_pow_left₀ (n := 7) (by norm_num) (by norm_num) ?_
@@ -94,6 +105,11 @@ theorem skewesUnconditional_le_decimal : skewesUnconditional ≤ skewesDecimal :
           pow_le_pow_left₀ (Real.exp_pos _).le ((exp_nat_le 23).trans (by norm_num)) 100
       _ = (10 : ℝ) ^ (10 * 100) := (pow_mul _ _ _).symm
       _ = ((10 ^ 1000 : ℕ) : ℝ) := (Nat.cast_pow 10 _).symm
-  exact Nat.cast_le.mpr (Nat.ceil_le.mpr (exp_le_ten_pow (exp_le_ten_pow h2)))
+  exact Nat.cast_lt.mpr (ceil_exp_lt (exp_le_ten_pow h2))
+
+/-- Skewes gives a strict real inequality, which stays strict after rounding up. -/
+@[googol_edge]
+theorem skewesUnconditional_le_decimal : skewesUnconditional ≤ skewesDecimal :=
+  skewesUnconditional_lt_decimal.le
 
 end Googology
