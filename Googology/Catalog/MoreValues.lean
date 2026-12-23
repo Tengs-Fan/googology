@@ -1,6 +1,8 @@
 import Googology.Catalog.BowersArrays
+import Googology.Catalog.Goodstein
 import Googology.Catalog.WordUpperBounds
 import Googology.Notation.DiagonalIterates
+import Googology.Notation.LinearArrayLevels
 
 /-!
 # More values on the scale
@@ -27,5 +29,15 @@ namespace Googology
       _ < arrow 10 100 10 := ArrowBases.arrow_strict (by decide) 100 (by decide)
   exact (friedmanM_le_wainerOmega 83 (Nat.zero_le _)).trans_lt
     (Nat.cast_lt.mpr (level (r := 83) (by decide)))
+
+/-! ## Level ω² -/
+
+/-- Level ω² at three is level ω·2 + 3 at three. A fourth entry of three is worth ω·2, and a third
+entry of four is worth three more levels. The baggol has one hundred there. -/
+@[googol_edge] theorem wainerOmegaSquared_lt_baggol : wainerOmegaSquared 3 < baggol := by
+  apply Nat.cast_lt.mpr
+  refine (LinearArrayLevels.rise_block_lt_array 2 3 (by decide : 1 ≤ 3)).trans_le ?_
+  rw [LinearArray.Order.value_eq_run, LinearArray.Order.value_eq_run]
+  exact LinearArray.Order.run_controls_le (by decide) (by decide) (by decide) (by simp)
 
 end Googology
