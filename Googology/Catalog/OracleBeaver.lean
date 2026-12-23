@@ -118,22 +118,24 @@ theorem eventuallyLT_busyBeaverSteps_of_computable {f : ℕ → ℕ} (hf : Compu
   exact Nat.cast_lt.mpr <| (steps ▸ hk).trans_le <|
     Finset.le_sup (f := fun T : Beaver.Machine (n + 1) => Beaver.steps T 0) (Finset.mem_univ T)
 
-/-- Suppose that a computable test of n and m succeeds for some m at every n, and that f(n) is at most
-every such m. Then a program can search for m, so the time function exceeds f eventually. -/
-private theorem eventuallyLT_busyBeaverSteps_of_search {f : Fn} {P : ℕ → ℕ → Prop}
-    (hP : ComputablePred fun x : ℕ × ℕ => P x.1 x.2) (total : ∀ n, ∃ m, P n m)
-    (bound : ∀ n m, P n m → f n ≤ m) : Fn.EventuallyLT f busyBeaverSteps := by
-  classical
-  obtain ⟨N, hN⟩ := eventuallyLT_busyBeaverSteps_of_computable (Computable.find hP total)
-  exact ⟨N, fun n hn => (bound n _ (Nat.find_spec (total n))).trans_lt (hN n hn)⟩
+/-- A function below a computable one is eventually below the time function. -/
+private theorem eventuallyLT_busyBeaverSteps_of_bound {f : Fn}
+    (h : ∃ g : ℕ → ℕ, Computable g ∧ ∀ n, f n ≤ g n) : Fn.EventuallyLT f busyBeaverSteps := by
+  obtain ⟨g, hg, bound⟩ := h
+  obtain ⟨N, hN⟩ := eventuallyLT_busyBeaverSteps_of_computable hg
+  exact ⟨N, fun n hn => (bound n).trans_lt (hN n hn)⟩
 
-/-- A sequence of m trees is a finite table, so a program can test whether an admissible sequence of
-length m exists. Kruskal's theorem guarantees that the test fails for some m, and TREE is below the
-first such m. Ordinary Busy Beaver exceeds the result of this search at every sufficiently large
-input. -/
-@[googol_edge]
-theorem tree_eventuallyLT_busyBeaverSteps : Fn.EventuallyLT tree busyBeaverSteps := by
-  refine eventuallyLT_busyBeaverSteps_of_search (P := fun k m => ¬ TreeSearch.Found k m)
+/-- Suppose that a computable test of n and m succeeds for some m at every n, and that f(n) is at most
+every such m. Then a program can search for m, so f has a computable bound. -/
+private theorem exists_computable_bound_of_search {f : Fn} {P : ℕ → ℕ → Prop}
+    (hP : ComputablePred fun x : ℕ × ℕ => P x.1 x.2) (total : ∀ n, ∃ m, P n m)
+    (bound : ∀ n m, P n m → f n ≤ m) : ∃ g : ℕ → ℕ, Computable g ∧ ∀ n, f n ≤ g n := by
+  classical
+  exact ⟨_, Computable.find hP total, fun n => bound n _ (Nat.find_spec (total n))⟩
+
+/-- The first m for which no admissible sequence of m trees exists bounds TREE. -/
+theorem exists_computable_tree_bound : ∃ g : ℕ → ℕ, Computable g ∧ ∀ k, tree k ≤ g k := by
+  refine exists_computable_bound_of_search (P := fun k m => ¬ TreeSearch.Found k m)
     (PrimrecRel.not TreeSearch.primrecRel_found).computablePred (fun k => ?_) fun k m h => ?_
   · obtain ⟨N, hN⟩ := BadSequence.exists_length_bound
       (S := fun i => {T : LabelledTree k | T.size ≤ i + 1})
@@ -145,14 +147,27 @@ theorem tree_eventuallyLT_busyBeaverSteps : Fn.EventuallyLT tree busyBeaverSteps
     exact TreeSearch.found_of_admissible
       ⟨fun i => T (i.castLE hl.le), fun i => bound _, fun i j hij => bad _ _ hij⟩
 
+/-- Running a Goodstein sequence until it reaches zero computes its length. -/
+theorem exists_computable_goodstein_bound :
+    ∃ g : ℕ → ℕ, Computable g ∧ ∀ n, goodstein n ≤ g n :=
+  exists_computable_bound_of_search
+    (Primrec.eq.comp GoodsteinPrimrec.primrec_term (Primrec.const 0)).computablePred
+    GoodsteinOrdinalValue.exists_term_eq_zero fun n _ =>
+      firstWitness_le (P := fun t => Goodstein.term n t = 0)
+
+/-- A sequence of m trees is a finite table, so a program can test whether an admissible sequence of
+length m exists. Kruskal's theorem guarantees that the test fails for some m, and TREE is below the
+first such m. Ordinary Busy Beaver exceeds the result of this search at every sufficiently large
+input. -/
+@[googol_edge]
+theorem tree_eventuallyLT_busyBeaverSteps : Fn.EventuallyLT tree busyBeaverSteps :=
+  eventuallyLT_busyBeaverSteps_of_bound exists_computable_tree_bound
+
 /-- Every Goodstein sequence reaches zero, because replacing each base by ω gives ordinals that
 decrease at every step. The terms are primitive recursive, so running the sequence to zero computes
 its length. Ordinary Busy Beaver therefore exceeds that length at every sufficiently large input. -/
 @[googol_edge]
 theorem goodstein_eventuallyLT_busyBeaverSteps : Fn.EventuallyLT goodstein busyBeaverSteps :=
-  eventuallyLT_busyBeaverSteps_of_search
-    (Primrec.eq.comp GoodsteinPrimrec.primrec_term (Primrec.const 0)).computablePred
-    GoodsteinOrdinalValue.exists_term_eq_zero fun n _ =>
-      firstWitness_le (P := fun t => Goodstein.term n t = 0)
+  eventuallyLT_busyBeaverSteps_of_bound exists_computable_goodstein_bound
 
 end Googology
