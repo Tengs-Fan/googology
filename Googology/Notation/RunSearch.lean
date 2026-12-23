@@ -18,9 +18,9 @@ has a faster search. It rests on four ideas.
 * If the remaining letters begin with a change of letter, `P` sleeps at least until the word changes
   its letter.
 
-The last two only decide which tests are skipped. A skipped test can make the search longer, but it
-cannot make it wrong, so the proof does not mention them: a continuation is given up only when a
-block has been matched in full.
+Sleeping only skips tests. A skipped test can make the search longer, but it cannot make it wrong.
+The proof therefore says nothing about when a block wakes up. It only shows that every continuation
+that the search gives up contains a nested block.
 
 The functions that do most of the work are written with recursors, so that the kernel does not have
 to unfold the terms that structural recursion compiles to.
@@ -183,8 +183,8 @@ noncomputable def unlessAll (go : ℕ → Bool) (m : ℕ) : Bool :=
   Bool.rec (motive := fun _ => Bool) (go m) true (Nat.beq m 15)
 
 /-- Test the blocks `F` against `s`. `m` collects the marks, `Z` collects the blocks that sleep
-until the letter changes. `next` goes on when `F` is done, and `go` gets the marks, the blocks that are
-awake, and `Z`. -/
+until the letter changes. `next` goes on when `F` is done, and `go` gets the marks, the blocks that
+are awake, and `Z`. -/
 noncomputable def scan (n : ℕ) (s : Runs)
     (next : ℕ → Blocks → (ℕ → Blocks → Blocks → Bool) → Bool) (F : Blocks) :
     ℕ → Blocks → (ℕ → Blocks → Blocks → Bool) → Bool :=
@@ -568,8 +568,8 @@ theorem ends_of_covered {k N : ℕ} {parts : List (List Bool)} (hk : 1 ≤ k)
 /-! ### Checking one word -/
 
 /-- `true` shows that the word `P` is not a subsequence of the word `T`. As in `matchRuns`, each
-letter is matched at its first possible place. An empty run inside `P` would spoil this, and then the
-answer is `false`. -/
+letter is matched at its first possible place. An empty run inside `P` would spoil this, and then
+the answer is `false`. -/
 def apart : Runs → Runs → Bool
   | P, .nil => match P with
     | .cons (_ + 1) _ => true
