@@ -245,4 +245,78 @@ from 27, against seven from 12. -/
     _ ≤ threes^[63] 27 := Function.monotone_iterate_of_id_le
         (fun n => (Nat.le_add_right n 9).trans (add_nine_le_threes n)) (by decide : 7 ≤ 63) 27
 
+/-! ## Above Graham's number -/
+
+/-- The corporol iterates n ↦ 10 ↑ⁿ 10, and one step from 10 already passes the 27 where the chain
+starts. After it 98 steps are left against the chain's 64. -/
+@[googol_edge] theorem chainUpper_lt_corporol : chainUpper < corporol := by
+  apply Nat.cast_lt.mpr
+  rw [LinearArray.one_two 10 100 (by decide)]
+  change threes^[64] 27 < (fun n => arrow 10 n 10)^[99] 10
+  have big (n : ℕ) : threes n ≤ arrow 10 n 10 :=
+    (arrow3_mono n (by decide : 3 ≤ 10)).trans (arrow3_le_arrow_ten n 10)
+  have start : 27 < threes 10 := calc
+    27 < 7625597484987 := by decide
+    _ = threes 2 := arrow3_two_three.symm
+    _ ≤ threes 10 := threes_strict.monotone (by decide)
+  calc threes^[64] 27 < threes^[64] (threes 10) := threes_strict.iterate 64 start
+    _ = threes^[65] 10 := (Function.iterate_succ_apply threes 64 10).symm
+    _ ≤ threes^[99] 10 := Function.monotone_iterate_of_id_le
+        (fun n => (Nat.le_add_right n 9).trans (add_nine_le_threes n)) (by decide : 65 ≤ 99) 10
+    _ ≤ (fun n => arrow 10 n 10)^[99] 10 := threes_strict.monotone.iterate_le_of_le big 99 10
+
+/-- Friedman's bound iterates his diagonal A(187196) times. Twelve steps climb from 1 to at
+least 13, and each later step passes one step n ↦ 10 ↑ⁿ 10 of the corporol, which makes 99. -/
+@[googol_edge] theorem corporol_lt_friedmanFour : corporol < friedmanFourBound := by
+  apply Nat.cast_lt.mpr
+  rw [LinearArray.one_two 10 100 (by decide)]
+  let A := fun n => arrow 2 (n - 1) n
+  change (fun n => arrow 10 n 10)^[99] 10 < A^[A 187196] 1
+  have grow {n : ℕ} (hn : 1 ≤ n) : n + 1 ≤ A n := succ_le_friedmanDiagonal hn
+  have warm (m : ℕ) : m + 1 ≤ A^[m] 1 := by
+    induction m with
+    | zero => exact le_rfl
+    | succ m ih =>
+      rw [Function.iterate_succ_apply']
+      have := grow ((Nat.le_add_left 1 m).trans ih)
+      omega
+  have climb (m : ℕ) : (fun n => arrow 10 n 10)^[m] 10 < A^[m + 12] 1 := by
+    induction m with
+    | zero => exact (by decide : 10 < 0 + 12 + 1).trans_le (warm (0 + 12))
+    | succ m ih =>
+      rw [show m + 1 + 12 = (m + 12) + 1 by omega, Function.iterate_succ_apply',
+        Function.iterate_succ_apply' A]
+      have := warm (m + 12)
+      exact arrow_ten_ten_lt_friedmanDiagonal ih (by omega)
+  have count : 99 + 12 ≤ A 187196 :=
+    (by decide : 99 + 12 ≤ 187196 + 1).trans (grow (by decide))
+  have nonneg (n : ℕ) : n ≤ A n := by
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · exact Nat.zero_le _
+    · exact (Nat.le_succ n).trans (grow hn)
+  exact (climb 99).trans_le (Function.monotone_iterate_of_id_le nonneg count 1)
+
+/-- One step of Friedman's diagonal is at most one step n ↦ 3 ↑ⁿ 3. The chain of four threes makes
+3→3→27→2 − 1 such steps, more than A(187196). -/
+@[googol_edge] theorem friedmanFour_lt_four_threes : friedmanFourBound < chain3333 := by
+  apply Nat.cast_lt.mpr
+  let A := fun n => arrow 2 (n - 1) n
+  change A^[A 187196] 1 < threes^[threes^[26] 27 - 1] 27
+  have nonneg (n : ℕ) : n ≤ threes n := (Nat.le_add_right n 9).trans (add_nine_le_threes n)
+  have count : A 187196 ≤ threes^[26] 27 - 1 := by
+    have h1 : A 187196 ≤ threes 187196 := friedmanDiagonal_le_threes _
+    have h2 : 187196 ≤ threes 27 := calc
+      187196 ≤ 7625597484987 := by decide
+      _ = threes 2 := arrow3_two_three.symm
+      _ ≤ threes 27 := threes_strict.monotone (by decide)
+    have h3 : threes 187196 ≤ threes (threes 27) := threes_strict.monotone h2
+    have h4 := add_nine_le_threes (threes (threes 27))
+    have h5 : threes (threes (threes 27)) ≤ threes^[26] 27 :=
+      Function.monotone_iterate_of_id_le nonneg (by decide : 3 ≤ 26) 27
+    omega
+  calc A^[A 187196] 1 ≤ threes^[A 187196] 1 :=
+        threes_strict.monotone.le_iterate_of_le friedmanDiagonal_le_threes _ 1
+    _ < threes^[A 187196] 27 := threes_strict.iterate _ (by decide)
+    _ ≤ threes^[threes^[26] 27 - 1] 27 := Function.monotone_iterate_of_id_le nonneg count 27
+
 end Googology
