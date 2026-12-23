@@ -22,4 +22,10 @@ members. -/
     omega
   exact GoodsteinLength.length_four.trans_lt (Nat.cast_lt.mpr (compare (by decide) (by decide)))
 
+/-- The sequence of 5 takes f₄(4) − 3 steps in the fast-growing hierarchy. That is three steps of
+n ↦ f₃(n) from f₃(4), which is above 2^70. Each of them is more than a step of tetration, and 3↑↑↑5
+makes three such steps from 7625597484987. -/
+@[googol_edge] theorem pent3_five_lt_goodstein_five : pent3 5 < goodstein 5 :=
+  (Nat.cast_lt.mpr GoodsteinLength.pentation_five_lt).trans_eq GoodsteinLength.length_five.symm
+
 end Googology
