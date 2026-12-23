@@ -77,7 +77,4 @@ theorem pentation_five_lt_beaver_six : binaryPentation 5 < busyBeaverSteps 6 := 
 @[googol_edge "Adam P. Goucher, Fast-growing functions revisited (2020), Theorem 1. https://cp4space.hatsya.com/2020/07/24/fast-growing-functions-revisited/"]
 theorem goucherTreeBound_lt_tree_three : goucherTreeBound < tree 3 := by sorry
 
-@[googol_edge "Goucher, Fast-growing functions revisited, Theorem 4. https://cp4space.hatsya.com/2020/07/24/fast-growing-functions-revisited/"]
-theorem goucherGraphBound_lt_sscg_three : goucherGraphBound < sscg 3 := by sorry
-
 end Googology
