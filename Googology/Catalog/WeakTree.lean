@@ -1,4 +1,5 @@
 import Googology.Catalog.Trees
+import Googology.Notation.ForkTree
 import Googology.Notation.SmallTree
 
 /-!
@@ -101,5 +102,15 @@ theorem weakTree_two : weakTree 2 = 5 := by
     have := drop (i := 4) (j := 5) (by decide) (by decide)
     have := (T (t 5)).inhabited
     omega
+
+/-- After two trees with three pairwise incomparable vertices, use forks, which have one branch
+vertex and two legs, and then paths. An embedding between forks can shrink neither the stem nor
+either leg, so it suffices that (stem, shorter leg, longer leg) decreases lexicographically.
+Extending the longer leg to the full budget each time the shorter one loses a vertex doubles the
+step number, and this happens 51 times. The sequence is Giroux's. -/
+@[googol_edge]
+theorem weakTree_three_lower : 844424930131960 ≤ weakTree 3 := by
+  obtain ⟨T, bound, bad⟩ := BadRun.toFin (m := 844424930131960) ForkTree.giroux_run
+  exact le_supOf (m := 844424930131960) ⟨T, fun i => (bound i).trans (by omega), bad⟩
 
 end Googology
