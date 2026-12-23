@@ -49,4 +49,34 @@ theorem supOf_lt_of_succ_le {P : ℕ → Prop} {b : ℕ∞} (hb : b ≠ ⊤) (h0
   · rw [show friedmanVector k = _ from ite_eq_right hk]
     exact lt
 
+/-- The word that consists of the new letter comes first. It is not part of a word on the old
+letters. -/
+@[googol_edge] theorem friedmanF_strictMono : StrictMono friedmanF := by
+  refine strictMono_nat_of_lt_succ fun k => ?_
+  have key : ∀ m, (∃ w : Fin m → List (Fin k), (∀ i, (w i).length ≤ i.val + 2) ∧
+      ∀ i j, i < j → ¬ (w i).Sublist (w j)) → ((m + 1 : ℕ) : ℕ∞) ≤ friedmanF (k + 1) := by
+    rintro m ⟨w, bound, bad⟩
+    refine le_supOf ⟨Fin.cons [0] fun i => (w i).map Fin.succ, ?_, ?_⟩
+    · refine Fin.cases (by simp) fun i => ?_
+      have := bound i
+      simp only [Fin.cons_succ, List.length_map, Fin.val_succ]
+      omega
+    · refine Fin.cases ?_ fun i => ?_ <;> refine Fin.cases ?_ fun j => ?_
+      · exact fun h => absurd h (lt_irrefl _)
+      · exact fun _ h => by simp [Fin.succ_ne_zero] at h
+      · exact fun h => absurd h (Fin.not_lt_zero _)
+      · intro h h'
+        simp only [Fin.cons_succ] at h'
+        obtain ⟨v, hv, e⟩ := List.sublist_map_iff.mp h'
+        rw [← (Fin.succ_injective _).list_map e] at hv
+        exact bad i j (Fin.succ_lt_succ_iff.mp h) hv
+  have h0 : ∃ w : Fin 0 → List (Fin k), (∀ i, (w i).length ≤ i.val + 2) ∧
+      ∀ i j, i < j → ¬ (w i).Sublist (w j) := ⟨fun i => i.elim0, fun i => i.elim0, fun i => i.elim0⟩
+  have lt := supOf_lt_of_succ_le (friedmanF_finite (k + 1)) h0 key
+  by_cases hk : k = 0
+  · rw [show friedmanF k = 0 from ite_eq_left hk]
+    exact zero_le.trans_lt lt
+  · rw [show friedmanF k = _ from ite_eq_right hk]
+    exact lt
+
 end Googology
