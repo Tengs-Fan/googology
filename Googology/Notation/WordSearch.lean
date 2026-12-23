@@ -20,8 +20,8 @@ def Good (k : ℕ) (w : List (Fin 2)) : Prop :=
   ∀ i j : ℕ, k ≤ i → i < j → 2 * j ≤ w.length →
     ¬ ((w.drop (i - 1)).take (i + 1)).Sublist ((w.drop (j - 1)).take (j + 1))
 
-/-- `starts x n y` tests whether the first `n` letters of `x` are a subsequence of `y`. It compares
-letters as natural numbers, which is quick for the kernel. -/
+/-- `starts x n y` tests whether the first `n` letters of `x` are a subsequence of `y`, matching each
+letter at its first possible place. -/
 def starts : List (Fin 2) → ℕ → List (Fin 2) → Bool
   | _, 0, _ => true
   | [], _ + 1, _ => true
@@ -55,8 +55,7 @@ def bad (k : ℕ) (r : List (Fin 2)) (m : ℕ) : Bool :=
   m % 2 == 0 && nested r (m / 2) (m / 2 - k)
 
 /-- Every way to add letters to the reversed word `r` of length `N - fuel` runs into a nested pair
-of blocks before the length exceeds `N`. The length is computed from `fuel` and not passed on, so
-that the kernel always works with evaluated numbers. -/
+of blocks before the length exceeds `N`. -/
 def closed (k N : ℕ) : ℕ → List (Fin 2) → Bool
   | 0, _ => false
   | fuel + 1, r =>
