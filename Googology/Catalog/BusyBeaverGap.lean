@@ -50,4 +50,10 @@ theorem busyBeaver_lt_steps {n : ℕ} (h : 2 ≤ n) : busyBeaver n < busyBeaverS
 @[googol_edge] theorem busyBeaver_eventuallyLT_steps :
     Fn.EventuallyLT busyBeaver busyBeaverSteps := ⟨2, fun _ => busyBeaver_lt_steps⟩
 
+@[googol_edge] theorem busyBeaver_five_lt_steps : busyBeaver 5 < busyBeaverSteps 5 :=
+  busyBeaver_lt_steps (by decide)
+
+@[googol_edge] theorem busyBeaver_six_lt_steps : busyBeaver 6 < busyBeaverSteps 6 :=
+  busyBeaver_lt_steps (by decide)
+
 end Googology
