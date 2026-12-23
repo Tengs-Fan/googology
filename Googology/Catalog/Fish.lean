@@ -1,5 +1,5 @@
 import Googology.Graph.Attr
-import Googology.Notation.FishBounds
+import Googology.Notation.FishThree
 import Googology.Catalog.Graham
 
 /-!
@@ -47,5 +47,10 @@ theorem graham_lt_fishOne : graham < fishOne :=
 @[googol_edge]
 theorem fishOne_lt_fishTwo : fishOne < fishTwo :=
   Nat.cast_lt.mpr (Fish.iterate_next₁_lt_iterate_next₂ 61)
+
+/-- The third version exceeds the second. -/
+@[googol_edge]
+theorem fishTwo_lt_fishThree : fishTwo < fishThree :=
+  Nat.cast_lt.mpr (Fish.iterate_next₂_lt_iterate_star 63 (by decide))
 
 end Googology
