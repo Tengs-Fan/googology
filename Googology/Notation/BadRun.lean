@@ -21,6 +21,10 @@ namespace BadRun
 
 variable {α : Type*} {size : α → ℕ} {embeds : α → α → Prop} {X Y : α → Prop} {k e : ℕ}
 
+/-- A run without steps. The object S only witnesses that there is one. -/
+theorem nil (S : α) : BadRun size embeds X e e :=
+  ⟨fun _ => S, fun _ h h' => absurd h h'.not_ge, fun _ _ h h' h'' => by omega⟩
+
 /-- A run may be regarded as a run in a larger class. -/
 theorem mono (sub : ∀ T, X T → Y T) (run : BadRun size embeds X k e) :
     BadRun size embeds Y k e := by

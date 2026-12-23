@@ -95,7 +95,4 @@ theorem tree_three_lt_goucherGraphBound : tree 3 < goucherGraphBound := by sorry
 @[googol_edge "Goucher, Fast-growing functions revisited, Theorem 4. https://cp4space.hatsya.com/2020/07/24/fast-growing-functions-revisited/"]
 theorem goucherGraphBound_lt_sscg_three : goucherGraphBound < sscg 3 := by sorry
 
-@[googol_edge "Goucher, Fast-growing functions revisited, proof of Theorem 4, explicit H-sequence for SSCG(2). https://cp4space.hatsya.com/2020/07/24/fast-growing-functions-revisited/"]
-theorem subcubicSequenceBound_le_sscg_two : subcubicSequenceBound ≤ sscg 2 := by sorry
-
 end Googology
