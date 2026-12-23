@@ -1,4 +1,5 @@
 import Googology.Catalog.ArrayBounds
+import Googology.Catalog.Conway
 import Googology.Notation.LinearArrayOrder
 
 /-!
@@ -8,7 +9,8 @@ From the biggol to the goobolplex the names alternate between rows of tens and h
 that repeat a small number such as three. Two rows with base ten are decided by the last entry that
 differs. This stays true when the larger row has base three, because base ten is worth no more than
 a fourfold prime there. In the other direction a row of threes is below a row of tens and hundreds
-that is larger in every entry.
+that is larger in every entry. Conway's chain of four threes falls between the corporol and
+the biggol.
 -/
 
 namespace Googology
@@ -141,5 +143,91 @@ each of them is larger. -/
   rw [List.map_replicate, List.map_replicate]
   exact (run_replicate_le le_rfl (by decide : 3 ≤ 10) (by decide) le_rfl (by decide)
     (Nat.sub_le_sub_right long 2)).trans_lt (run_strict (by decide) (by decide) (by decide) _)
+
+/-! ## Conway's chain of four threes
+
+Conway's row iterates `n ↦ 3 ↑ⁿ 3` from 27 and the row of the corporol iterates `n ↦ 10 ↑ⁿ 10`
+from ten. After the same number of steps the corporol's row is behind, and one step later it
+is ahead.
+-/
+
+private theorem tens_lt_threes (n : ℕ) :
+    2 ≤ (fun x => arrow 10 x 10)^[n] 10 ∧
+      (fun x => arrow 10 x 10)^[n] 10 < (fun x => arrow3 x 3)^[n] 27 := by
+  induction n with
+  | zero => decide
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+    generalize (fun x => arrow 10 x 10)^[n] 10 = x at ih ⊢
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' ih.1
+    constructor
+    · have := (three_mul_le_arrow3 (k + 2) 10).trans (arrow3_le_arrow_ten (k + 2) 10)
+      omega
+    · calc arrow 10 (k + 2) 10 < arrow3 (k + 2) 11 := arrow_ten_lt_arrow3_succ k 10
+        _ ≤ arrow3 (k + 2) (arrow3 (k + 2) 3) :=
+          arrow3_mono _ (by have := add_nine_le_arrow3_three (k + 2); omega)
+        _ = arrow3 (k + 3) 3 := (arrow3_succ_three (k + 2)).symm
+        _ ≤ _ := arrow3_level_mono ih.2 (by decide)
+
+private theorem threes_lt_tens (n : ℕ) :
+    (fun x => arrow3 x 3)^[n] 27 < (fun x => arrow 10 x 10)^[n + 1] 10 := by
+  have ahead {x y : ℕ} (h : x < y) : arrow3 x 3 < arrow 10 y 10 := by
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_lt h
+    calc arrow3 x 3 ≤ arrow3 (x + k + 1) 3 := arrow3_level_mono h.le (by decide)
+      _ < arrow3 (x + k + 1) 10 := arrow3_strictMono _ (by decide)
+      _ ≤ _ := arrow3_le_arrow_ten _ _
+  induction n with
+  | zero =>
+    have h := ahead (by decide : 1 < 10)
+    rwa [arrow3_one] at h
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+    exact ahead ih
+
+/-- The chain iterates more than 99 times, starting above the ten of the corporol. -/
+@[googol_edge] theorem corporol_lt_chain3333 : corporol < chain3333 := by
+  apply Nat.cast_lt.mpr
+  rw [one_two 10 100 (by decide)]
+  have expand (x : ℕ) : x ≤ arrow3 x 3 := by have := add_nine_le_arrow3_three x; omega
+  have grow {m n : ℕ} (h : m ≤ n) :
+      (fun x => arrow3 x 3)^[m] 27 ≤ (fun x => arrow3 x 3)^[n] 27 :=
+    Function.monotone_iterate_of_id_le expand h 27
+  change _ < (fun x => arrow3 x 3)^[(fun x => arrow3 x 3)^[26] 27 - 1] 27
+  refine (tens_lt_threes 99).2.trans_le (grow ?_)
+  have first : arrow3 2 3 ≤ (fun x => arrow3 x 3)^[1] 27 :=
+    arrow3_level_mono (by decide : 2 ≤ 27) (by decide)
+  have := first.trans (grow (by decide : 1 ≤ 26))
+  rw [arrow3_two_three] at this
+  omega
+
+/-- The chain applies its first row twice to 27. The biggol applies the row of the corporol,
+which is ahead after one more step, far more often. -/
+@[googol_edge] theorem chain3333_lt_biggol : chain3333 < biggol := by
+  let row := run 10 [0, 1]
+  have ahead (n : ℕ) (hn : 0 < n) : (fun x => arrow3 x 3)^[n - 1] 27 < row (n + 1) := by
+    have h := threes_lt_tens (n - 1)
+    rw [Nat.sub_add_cancel hn] at h
+    exact h.trans_eq (one_two 10 (n + 1) (by decide)).symm
+  have mono {m n : ℕ} (hm : 0 < m) (h : m ≤ n) : row m ≤ row n :=
+    run_controls_le (by decide) hm h (controls_le_refl _)
+  have next (b : ℕ) (hb : 1 ≤ b) : run 10 [1, 1] (b + 1) = row (run 10 [1, 1] b) :=
+    run_pivot_succ 10 0 0 [1] hb
+  have start : 28 ≤ run 10 [1, 1] 8 := calc
+    28 ≤ 10 ^ 8 := by decide
+    _ = run 10 [0, 0] 8 := (run_zeros 10 2 8).symm
+    _ ≤ _ := run_controls_le (by decide) (by decide) le_rfl (by simp)
+  apply Nat.cast_lt.mpr
+  change (fun x => arrow3 x 3)^[(fun x => arrow3 x 3)^[26] 27 - 1] 27 < _
+  have pos := Nat.zero_lt_of_lt (tens_lt_threes 26).2
+  have inner := ahead 27 (by decide)
+  change (fun x => arrow3 x 3)^[26] 27 < row 28 at inner
+  generalize (fun x => arrow3 x 3)^[26] 27 = c at pos inner ⊢
+  calc (fun x => arrow3 x 3)^[c - 1] 27 < row (c + 1) := ahead c pos
+    _ ≤ row (row (run 10 [1, 1] 8)) :=
+      mono (Nat.succ_pos c) (inner.trans_le (mono (by decide) start))
+    _ = run 10 [1, 1] 10 := by rw [next 9 (by decide), next 8 (by decide)]
+    _ ≤ value 10 10 [100, 2] := by
+      rw [value_eq_run]
+      exact run_controls_le (by decide) (by decide) le_rfl (by simp)
 
 end Googology
