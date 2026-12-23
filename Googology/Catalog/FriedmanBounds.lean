@@ -95,4 +95,15 @@ theorem friedmanVector_finite : Fn.AllFinite friedmanVector := by
       (Set.Finite.pi' fun _ => Set.finite_Iic (i + 1)).subset fun v hv s => ?_
   exact (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ s)).trans hv
 
+/-- Every F(k) is finite, because Higman's lemma rules out an infinite bad sequence of words and
+the length bound leaves finitely many candidates at each position. -/
+@[googol_edge]
+theorem friedmanF_finite : Fn.AllFinite friedmanF := by
+  intro k
+  by_cases hk : k = 0
+  · simp [hk, friedmanF]
+  simp only [friedmanF, ite_eq_right hk]
+  exact BadSequence.supOf_ne_top (S := fun i => {w : List (Fin k) | w.length ≤ i + 2})
+    BadSequence.wellQuasiOrdered_sublist fun i => List.finite_length_le _ _
+
 end Googology
