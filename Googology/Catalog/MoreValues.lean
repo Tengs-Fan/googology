@@ -65,4 +65,13 @@ that are in the register. -/
   rw [Nat.one_mul]
   exact ackermann_le_friedmanVector (by omega)
 
+/-- Level ω at n is at most a quarter of 2 ↑ⁿ⁻¹ (n + 4), and A(n + 1, n + 1) is 2 ↑ⁿ⁻¹ (n + 4) − 3.
+Four is not the least threshold, because f_ω(3) = 402653184 · 2 ^ 402653184 is also below
+A(4, 4) = 2↑↑7 − 3. It keeps the comparison to numbers that are in the register. -/
+@[googol_edge] theorem wainerOmega_le_ackermann_succ :
+    Fn.LeAffine 4 1 1 wainerOmega ackermann := by
+  intro n hn
+  rw [Nat.one_mul]
+  exact Nat.cast_le.mpr (AckermannLevels.block_le_ack hn)
+
 end Googology
