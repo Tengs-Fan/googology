@@ -7,7 +7,8 @@ import Googology.Notation.FishArray
 
 An Ackermann diagonal is worth one unit of the fourth entry of an array. Fish's first construction
 repeats it a number of times that grows with every outer step, which is the work of a fifth entry
-of two.
+of two. Each outer step of the second construction is worth one unit of the fifth entry, so its
+63 steps fall between fifth entries of ten and one hundred.
 -/
 
 namespace Googology
@@ -33,6 +34,26 @@ fourth entry by one. -/
     _ < run 3 [0, 0, 1] (run 3 [1, 0, 1] 4) := run_strict le_rfl (by decide) (by omega) _
     _ = run 3 [1, 0, 1] 5 := (run_first_succ 0 [0, 1] (by decide)).symm
     _ ≤ run 10 [9, 99, 1] 10 :=
+      run_le_run le_rfl (by decide) (by decide) (by decide) (by simp)
+
+/-- After 62 outer steps of the second construction the function already matches a fifth entry of
+63, well above ten. -/
+@[googol_edge] theorem pentadecal_lt_fishTwo : pentadecal < fishTwo := by
+  apply Nat.cast_lt.mpr
+  rw [value_eq_run]
+  exact (run_ten_lt (low := [9, 9]) (up := [0, 0]) (rest := []) (rest' := []) le_rfl le_rfl rfl
+    (by decide) (by decide) (by decide : 9 < 62) .nil).trans (lt_iterate_next₂ (by decide))
+
+/-- Each outer step of the second construction raises the fifth entry by only one, so 63 steps
+stay below one hundred. -/
+@[googol_edge] theorem fishTwo_lt_quadroogol : fishTwo < quadroogol := by
+  apply Nat.cast_lt.mpr
+  have more := three_pow_le_run [2, 0, 63] (show 1 ≤ 6 by decide)
+  rw [value_eq_run]
+  calc _ ≤ run 3 [1, 0, 63] (4 * 63 + 1) := iterate_next₂_le 63
+    _ < run 3 [1, 0, 63] (run 3 [2, 0, 63] 6) := run_strict le_rfl (by decide) (by omega) _
+    _ = run 3 [2, 0, 63] 7 := (run_first_succ 1 [0, 63] (by decide)).symm
+    _ ≤ run 10 [9, 9, 99] 10 :=
       run_le_run le_rfl (by decide) (by decide) (by decide) (by simp)
 
 end Googology
