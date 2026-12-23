@@ -41,32 +41,37 @@ namespace Reach
 
 variable {g : List Code} {a b : Code} {r r' e : ℕ}
 
-private theorem trivial (h : e ≤ r + total g + 1) : Reach g r e :=
+/-- There is nothing to do up to a step that has been reached. -/
+theorem of_le (h : e ≤ r + total g + 1) : Reach g r e :=
   ⟨fun _ => leaf, fun _ _ _ => by omega, fun _ _ _ _ _ => by omega⟩
 
 /-- With no branch left there is nothing to do. -/
-theorem done (r : ℕ) : Reach [] r (r + 1) := trivial le_rfl
+theorem done (r : ℕ) : Reach [] r (r + 1) := of_le le_rfl
 
 /-- A larger free budget means a later step. -/
 theorem mono (run : Reach g r e) (h : r ≤ r') : Reach g r' e := by
   obtain ⟨T, member, bad⟩ := run
   exact ⟨T, fun i hi => member i (by omega), fun i j hi => bad i j (by omega)⟩
 
-/-- Trade the first branch for branches of smaller rank. -/
-theorem trade {bs : List Code} (drop : ∀ b ∈ bs, Drop b a) (fits : total bs ≤ r + a.size)
-    (left : r' + total bs ≤ r + a.size + 1) (run : Reach (bs ++ g) r' e) : Reach (a :: g) r e := by
-  by_cases he : e ≤ r + total (a :: g) + 1
-  · exact trivial he
-  rw [total_cons] at he
-  have hs : (ofList (bs ++ g)).size ≤ r + total (a :: g) + 1 := by
-    rw [size_ofList, total_append, total_cons]; omega
-  have below := Drop.ofList drop g e (by rw [total_cons] at hs; omega)
-  refine BadRun.cons (ofList (bs ++ g)) hs below (fun T hT => hT.trans below)
+/-- Go on with any other tree of smaller rank that fits. -/
+theorem replace {g' : List Code}
+    (drop : (ofList g').size ≤ e → (ofList g').rank e < (ofList g).rank e)
+    (fits : total g' ≤ r + total g) (left : r' + total g' ≤ r + total g + 1)
+    (run : Reach g' r' e) : Reach g r e := by
+  by_cases he : e ≤ r + total g + 1
+  · exact of_le he
+  have hs : (ofList g').size ≤ r + total g + 1 := by rw [size_ofList]; omega
+  have below := drop (by omega)
+  refine BadRun.cons (ofList g') hs below (fun T hT => hT.trans below)
     (fun T hT ⟨f, hf⟩ => (hf.rank_le (by omega)).not_gt hT) ?_
   obtain ⟨T, member, bad⟩ := run
-  rw [total_append] at member bad
-  rw [total_cons]
   exact ⟨T, fun i hi => member i (by omega), fun i j hi => bad i j (by omega)⟩
+
+/-- Trade the first branch for branches of smaller rank. -/
+theorem trade {bs : List Code} (drop : ∀ b ∈ bs, Drop b a) (fits : total bs ≤ r + a.size)
+    (left : r' + total bs ≤ r + a.size + 1) (run : Reach (bs ++ g) r' e) : Reach (a :: g) r e :=
+  run.replace (Drop.ofList drop g e) (by rw [total_append, total_cons]; omega)
+    (by rw [total_append, total_cons]; omega)
 
 theorem drop_leaf (run : Reach g (r + 2) e) : Reach (leaf :: g) r e :=
   run.trade (bs := []) (by simp) (by simp) (by simp [size])
@@ -175,8 +180,8 @@ private theorem drop_first (l : List Code) : Drop (ofList l) (ofList (leaf :: l)
 
 /-! ### Working off the tree of an array -/
 
-private theorem square_le_power {z : ℕ} (hz : 80 ≤ z) : 21 * z ^ 2 ≤ 2 ^ (z / 2 + 2) := by
-  have key : ∀ u, 40 ≤ u → 21 * (2 * u + 1) ^ 2 ≤ 2 ^ (u + 2) := by
+theorem square_le_power {z : ℕ} (hz : 40 ≤ z) : 21 * z ^ 2 ≤ 2 ^ (z / 2 + 2) := by
+  have key : ∀ u, 20 ≤ u → 21 * (2 * u + 1) ^ 2 ≤ 2 ^ (u + 2) := by
     intro u hu
     induction u, hu using Nat.le_induction with
     | base => decide
@@ -209,7 +214,7 @@ private theorem iterate_of_drop {s : ℕ → ℕ} (hW : 8 ≤ W) (cherry : Drop 
     Reach (a :: g) (2 * W * (n + 1)) e := by
   have copies : n * b.size ≤ n * W := Nat.mul_le_mul_left n size_b.le
   have large : 80 ≤ W * (n + 1) := Nat.mul_le_mul hW hn
-  have power := square_le_power large
+  have power := square_le_power (z := W * (n + 1)) (by omega)
   have total_eq : total (star 2 :: List.replicate n b) = 3 + n * b.size := by
     simp [size_star]
   refine trade (bs := star 2 :: List.replicate n b) (r' := W * (n + 1)) ?_ ?_ ?_
@@ -281,7 +286,7 @@ theorem array (cs : List ℕ) : ∀ {W x : ℕ} {g : List Code}, (arrayTree cs).
       have large : 80 ≤ W * y := Nat.mul_le_mul hW hy
       have le_large : W ≤ (W * y) ^ 2 := by nlinarith
       refine trade (bs := [star 2, ofList (star (j + 1) :: kept)]) (r' := W * y) ?_ ?_ ?_
-        (Reach.power (Reach.mono ?_ (square_le_power large)))
+        (Reach.power (Reach.mono ?_ (square_le_power (by omega))))
       · simp only [List.mem_cons, List.not_mem_nil, or_false]
         rintro _ (rfl | rfl)
         exacts [cherry, drop_first _]
