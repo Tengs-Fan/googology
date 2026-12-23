@@ -1,6 +1,8 @@
+import Googology.Catalog.Arrow
 import Googology.Catalog.CubeRamsey
 import Googology.Notation.CountedColorings
 import Googology.Notation.LineFreeColoring
+import Googology.Notation.ThreeLetterLines
 
 /-!
 # Values of the cube Ramsey functions
@@ -30,5 +32,13 @@ n < 1024. -/
   obtain ⟨color, free⟩ := CountedColorings.exists_space_free (n := n) (by omega)
   obtain ⟨space, flip, c, mono⟩ := h color
   exact free space flip c mono
+
+/-- One use of Shelah's cube lemma leaves a four-dimensional space in which one letter is
+superfluous, and for the other three letters a finite search finds a line of one color. Each of
+the four dimensions adds two floors to a tower of twos. -/
+@[googol_edge] theorem halesJewett_one_lt_tetr3 : halesJewett 1 < tetr3 10 := by
+  classical
+  exact Nat.cast_lt.mpr ((Nat.find_min' (Cube.hj_exists 1)
+    fun color => ThreeLetterLines.exists_mono_line rfl color).trans_lt ThreeLetterLines.size_lt)
 
 end Googology
