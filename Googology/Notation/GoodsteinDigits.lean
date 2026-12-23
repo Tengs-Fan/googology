@@ -205,4 +205,32 @@ theorem ten_pow_lt_firstWitness_four :
   generalize 2 ^ 400 = x at hpow hone ⊢
   omega
 
+/-! ## The sequence of 5 -/
+
+/-- The sequence of 5 starts 5, 27, 255, and 255 is 3333 in base 4. -/
+private theorem five_start : Reaches 5 5 3 3 3 3 := ⟨2, rfl, by decide +kernel⟩
+
+/-- When the two last digits are gone, the next base is 64. -/
+private theorem five_square : Reaches 5 64 3 3 0 0 :=
+  Reaches.doubles (j := 3) (c := 0)
+    (five_start.units (by decide) (by decide) (by decide) (by decide) (by decide))
+    (by decide) (by decide) (by decide) (by decide)
+
+/-- The sequence of 5 is longer than the sequence of 4. With `N = 24 * 2 ^ 24` the sequence of 4 has
+ended when the next base is `N * 2 ^ N`. With `M = 64 * 2 ^ 64` the sequence of 5 still has its first
+digit 3 when the next base is `M * 2 ^ M`. -/
+theorem firstWitness_four_lt_five :
+    (firstWitness fun t => term 4 t = 0) < firstWitness fun t => term 5 t = 0 := by
+  -- `N` and `M` stay variables, so that Lean never tries to evaluate `2 ^ N` or `2 ^ M`.
+  obtain ⟨N, hN, hN', four⟩ : ∃ N, 5 ≤ N ∧ N ≤ 24 * 2 ^ 24 ∧ Reaches 4 N 0 1 0 0 :=
+    ⟨_, by decide, le_rfl, four_one_square⟩
+  obtain ⟨M, hM, five⟩ : ∃ M, 24 * 2 ^ 24 ≤ M ∧ Reaches 5 M 3 2 0 0 :=
+    ⟨64 * 2 ^ 64, by decide, five_square.power (by decide) (by decide) (by decide)⟩
+  have hNM : N ≤ M := hN'.trans hM
+  have h5 : 5 ≤ M := hN.trans hNM
+  refine (four.power hN (by omega) (by omega)).firstWitness_le.trans_lt
+    (lt_of_le_of_lt (Nat.cast_le.mpr ?_)
+      ((five.power h5 (by omega) (by omega)).lt_firstWitness (Or.inl (by decide))))
+  exact Nat.sub_le_sub_right (Nat.mul_le_mul hNM (Nat.pow_le_pow_right (by decide) hNM)) 3
+
 end Googology.GoodsteinDigits

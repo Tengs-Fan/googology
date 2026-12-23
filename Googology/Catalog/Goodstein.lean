@@ -50,6 +50,12 @@ one-based index of the final zero is 3·2^402653211 − 2. -/
 theorem googol_lt_goodstein_four : googol < goodstein 4 :=
   GoodsteinDigits.ten_pow_lt_firstWitness_four
 
+/-- The sequence of 5 is longer than the sequence of 4. When the sequence of 4 has ended, the
+sequence of 5 still has three cubes of its base. -/
+@[googol_edge]
+theorem goodstein_four_lt_five : goodstein 4 < goodstein 5 :=
+  GoodsteinDigits.firstWitness_four_lt_five
+
 /-- The first limit level of the Löb–Wainer hierarchy in Caicedo’s convention.
 Start with successor. At a successor level iterate the preceding function n times from n.
 At ω use the nth finite level at n. -/
