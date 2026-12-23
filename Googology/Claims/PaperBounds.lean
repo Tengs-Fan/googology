@@ -34,9 +34,6 @@ theorem friedmanM_three : friedmanM 3 = 199 := by sorry
 @[googol_edge "Friedman, Long Finite Sequences, §6, Dougherty’s witness immediately before Theorem 6.8. https://doi.org/10.1006/jcta.2000.3154"]
 theorem friedmanM_four_lower : 187205 ≤ friedmanM 4 := by sorry
 
-@[googol_edge "Friedman, Long Finite Sequences, Theorem 6.7. https://doi.org/10.1006/jcta.2000.3154"]
-theorem friedmanBinary_lt_m83 : friedmanBinaryBound < friedmanM 83 := by sorry
-
 @[googol_edge "Friedman, Long Finite Sequences, Theorem 6.8, bound from Dougherty’s long special sequence. https://doi.org/10.1006/jcta.2000.3154"]
 theorem dougherty_lt_friedmanN_three : doughertyBound < friedmanN 3 := by sorry
 

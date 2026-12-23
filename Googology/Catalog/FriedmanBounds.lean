@@ -1,6 +1,7 @@
 import Googology.Catalog.Graham
 import Googology.Catalog.LongSequences
 import Googology.Notation.BinaryArrow
+import Googology.Notation.RunWord
 import Googology.Notation.WordStages
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
@@ -82,6 +83,14 @@ def friedmanFourBound : Num :=
   ((A^[A 187196] 1 : ℕ) : ℕ∞)
 
 @[googol_edge] theorem friedmanFour_finite : friedmanFourBound ≠ ⊤ := ENat.natCast_ne_top _
+
+/-- From position 83 on, runs of 19 equal letters can separate coded tuples of six numbers. A long
+descent of such tuples gives a word longer than A₅(118). -/
+@[googol_edge]
+theorem friedmanBinary_lt_m83 : friedmanBinaryBound < friedmanM 83 := by
+  obtain ⟨m, hm, h⟩ := RunWord.exists_word_from_83
+  simp only [friedmanM, ite_eq_right (show ¬83 = 0 by decide)]
+  exact (Nat.cast_lt.mpr hm).trans_le (le_supOf h)
 
 /-- A countdown inside a four-letter word runs through 65 stages, and each stage passes the next
 number of the Graham sequence. -/
