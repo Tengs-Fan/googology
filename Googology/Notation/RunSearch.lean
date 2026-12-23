@@ -4,9 +4,9 @@ import Mathlib.Data.List.Basic
 # Searching for the longest word without nested blocks, by runs
 
 Friedman's m(k) asks for the longest word on two letters in which no block from `i` through `2i`
-with `i ≥ k` is a subsequence of a later block from `j` through `2j`. For k = 3 the plain search of
-`WordSearch` compares hundreds of millions of letters, which is too much for the kernel. This file
-has a faster search. It rests on four ideas.
+with `i ≥ k` is a subsequence of a later block from `j` through `2j`. `WordSearch` looks at every
+such word letter by letter. This file has a search that needs fewer and shorter steps. It rests on
+four ideas.
 
 * The letters before position `k` lie in no block, so only the word from position `k` on matters.
 * A block has few runs of equal letters, so a block is stored as the list of its run lengths.
@@ -22,8 +22,8 @@ Sleeping only skips tests. A skipped test can make the search longer, but it can
 The proof therefore says nothing about when a block wakes up. It only shows that every continuation
 that the search gives up contains a nested block.
 
-The functions that do most of the work are written with recursors, so that the kernel does not have
-to unfold the terms that structural recursion compiles to.
+The functions that do most of the work are written with recursors, because it is the kernel that
+evaluates them.
 -/
 
 namespace Googology.RunSearch
