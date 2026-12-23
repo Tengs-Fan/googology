@@ -186,4 +186,32 @@ private theorem pent_three : arrow 2 3 3 = 65536 := by
   rw [pent_step 5, pent_step 4, pent_step 3, pent_three]
   exact binaryArrow_strict 2 (binaryArrow_strict 2 (binaryArrow_strict 2 (by decide : 9 < 65536)))
 
+/-- A single application of F(m) = 2 ↑ᵐ 3 is already enough. By the recursion for arrows,
+2 ↑⁵ 3 = 2 ↑⁴ 4 = 2 ↑³ (2 ↑³ 4), which exceeds 2↑↑↑6 and hence the bound of Lavrov, Lee and
+Mackey. Seven applications of F to 12 give at least F(12) ≥ F(5). -/
+@[googol_edge] theorem grahamDimension_two_le_original : grahamDimension 2 ≤ grahamRothschild := by
+  have one (r : ℕ) : arrow 2 r 1 = 2 := by
+    induction r with
+    | zero => rw [arrow]
+    | succ r ih => rw [arrow, show arrow 2 (r + 1) 0 = 1 by rw [arrow], ih]
+  have two (r : ℕ) : arrow 2 r 2 = 4 := by
+    induction r with
+    | zero => rw [arrow]
+    | succ r ih => rw [arrow, one, ih]
+  have big : 65536 ≤ arrow 2 3 4 := pent_three ▸ (binaryArrow_strict 3).monotone (by decide)
+  have five : arrow 2 3 6 ≤ arrow 2 5 3 := by
+    rw [show arrow 2 5 3 = arrow 2 4 (arrow 2 5 2) by rw [arrow], two,
+      show arrow 2 4 4 = arrow 2 3 (arrow 2 4 3) by rw [arrow],
+      show arrow 2 4 3 = arrow 2 3 (arrow 2 4 2) by rw [arrow], two]
+    exact (binaryArrow_strict 3).monotone (by omega)
+  have twelve : arrow 2 3 6 ≤ arrow 2 12 3 :=
+    five.trans (binaryArrow_rank_mono 3 (by decide : 5 ≤ 12))
+  have inflates : 12 ≤ arrow 2 12 3 :=
+    ((by decide : 12 ≤ 65536).trans (pent_three ▸ (binaryArrow_strict 3).monotone (by decide))).trans
+      twelve
+  have iterate : arrow 2 12 3 ≤ (fun m => arrow 2 m 3)^[7] 12 :=
+    (binaryArrow_rank_mono 3).monotone_iterate_of_le_map inflates (by decide : 1 ≤ 7)
+  exact grahamDimension_two_le_lavrov.trans
+    (lavrov_lt_pentation_six.le.trans (Nat.cast_le.mpr (twelve.trans iterate)))
+
 end Googology

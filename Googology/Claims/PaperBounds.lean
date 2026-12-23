@@ -58,9 +58,6 @@ theorem friedmanVector_finite : Fn.AllFinite friedmanVector := by sorry
 @[googol_edge "Graham and Rothschild, Ramsey’s theorem for n-parameter sets (1971), Corollary 12. https://doi.org/10.1090/S0002-9947-1971-0284352-8"]
 theorem grahamDimension_finite : Fn.AllFinite grahamDimension := by sorry
 
-@[googol_edge "Lavrov, Lee and Mackey, author manuscript, abstract and §1.1; transcription of the 1971 bound. https://arxiv.org/abs/1304.6910"]
-theorem grahamDimension_two_le_original : grahamDimension 2 ≤ grahamRothschild := by sorry
-
 /-- Skewes gives a strict real inequality. Rounding the left side up gives a weak integer bound. -/
 @[googol_edge "Skewes (1955), Part II, final estimate on p. 69. https://doi.org/10.1112/plms/s3-5.1.48"]
 theorem skewesUnconditional_le_decimal : skewesUnconditional ≤ skewesDecimal := by sorry
