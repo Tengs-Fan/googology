@@ -164,6 +164,10 @@ one that uses edges between the copies. The tower of twos comes from the cube le
   obtain ⟨n, lt, clique⟩ := SignedWord.exists_dimension
   exact (firstWitness_le (P := Cube.Graham 2) clique).trans_lt (Nat.cast_lt.mpr lt)
 
+/-- Lipka's bound is smaller, because 5138 < 2↑↑9. -/
+@[googol_edge] theorem grahamDimension_two_le_lavrov : grahamDimension 2 ≤ lavrovBound :=
+  (grahamDimension_two_lt_lipka.trans lipka_lt_lavrov).le
+
 private theorem pent_step (n : ℕ) : arrow 2 3 (n + 1) = arrow 2 2 (arrow 2 3 n) := by rw [arrow]
 
 private theorem pent_three : arrow 2 3 3 = 65536 := by
